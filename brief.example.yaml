@@ -1,0 +1,17 @@
+# Example: gaming/esports campaign
+niche: "gaming/esports"
+source_license: "twitch-clip-safe"
+owner_permission: true
+whop_mode: true
+rate: 0.8
+min_threshold: 2000
+max_payout: 800
+end_date: "2026-12-31"
+duration_min: 15
+duration_max: 60
+fan_page: "neodev clipping"
+hashtags: ["#gaming", "#cs2", "#esports"]
+music_policy: "wait"
+music_approved: false
+disclaimer_source: false
+language: "en"

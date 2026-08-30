@@ -1,0 +1,27 @@
+{
+  "top_views": [
+    {
+      "date": "2026-08-30",
+      "slug": "test-smoke",
+      "platform": "tiktok",
+      "views": "0",
+      "earnings_usd": "0.0",
+      "status": "tracked",
+      "notes": null,
+      "epv": 0.0
+    }
+  ],
+  "top_epv": [
+    {
+      "date": "2026-08-30",
+      "slug": "test-smoke",
+      "platform": "tiktok",
+      "views": "0",
+      "earnings_usd": "0.0",
+      "status": "tracked",
+      "notes": null,
+      "epv": 0.0
+    }
+  ],
+  "at": "2026-08-30T16:23:45.527122"
+}

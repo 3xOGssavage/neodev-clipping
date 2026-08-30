@@ -1,0 +1,6 @@
+{
+  "tiktok": {"profile": "Profile 1 - TikTok", "vpn_city": "New York", "username": "", "note": "1 per platform, same browser same PC, friend shares same profiles"},
+  "instagram": {"profile": "Profile 2 - Instagram", "vpn_city": "New York", "username": ""},
+  "youtube": {"profile": "Profile 3 - YouTube", "vpn_city": "New York", "username": ""},
+  "whop": {"name": "NeoDev Clipping", "kyc": "passport + Stripe", "payout": "tbd (decide later)"}
+}

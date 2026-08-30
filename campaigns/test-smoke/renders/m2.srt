@@ -1,0 +1,40 @@
+1
+00:00:00,020 --> 00:00:02,780
+And now we're going to multiply that times 1.1 again.
+
+2
+00:00:02,780 --> 00:00:05,580
+And remember, where does the 1.1 come from?
+
+3
+00:00:05,580 --> 00:00:12,780
+1.1, 1.1 is the same thing as 100%, plus another 10%.
+
+4
+00:00:12,780 --> 00:00:13,780
+Right?
+
+5
+00:00:13,780 --> 00:00:14,780
+That's what we're getting.
+
+6
+00:00:14,780 --> 00:00:19,539
+We have 100% of our original deposit, plus another 10%.
+
+7
+00:00:19,539 --> 00:00:21,979
+So we're multiplying by 1.1.
+
+8
+00:00:21,979 --> 00:00:22,979
+Here we're doing that twice.
+
+9
+00:00:22,979 --> 00:00:25,379
+We multiply it by 1.1 twice.
+
+10
+00:00:25,379 --> 00:00:27,979
+So after three years, how much money do we have?
+

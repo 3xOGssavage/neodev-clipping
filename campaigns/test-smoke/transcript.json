@@ -1,0 +1,481 @@
+{
+  "language": "en",
+  "duration": 397.06125,
+  "segments": [
+    {
+      "start": 0.18,
+      "end": 7.46,
+      "text": "What I want to do in this video is talk a little bit about compounding interest and then"
+    },
+    {
+      "start": 7.46,
+      "end": 12.7,
+      "text": "have a little bit of a discussion of a way to quickly kind of an approximate way to figure"
+    },
+    {
+      "start": 12.7,
+      "end": 17.94,
+      "text": "out how quickly something compounds and then we'll actually see how good of an approximation"
+    },
+    {
+      "start": 17.94,
+      "end": 19.26,
+      "text": "this really is."
+    },
+    {
+      "start": 19.26,
+      "end": 23.5,
+      "text": "So just as a review, let's say I'm running some type of a bank and I tell you that I am"
+    },
+    {
+      "start": 23.5,
+      "end": 33.66,
+      "text": "offering 10% interest that compounds annually, compounds, compounds annually."
+    },
+    {
+      "start": 33.66,
+      "end": 37.78,
+      "text": "That's usually not the case in a real bank, you would probably compound continuously but"
+    },
+    {
+      "start": 37.78,
+      "end": 40.86,
+      "text": "I'm just going to keep it a simple example, compounding annually."
+    },
+    {
+      "start": 40.86,
+      "end": 45.02,
+      "text": "There are other videos on compounding continuously, this makes the math a little simpler and all"
+    },
+    {
+      "start": 45.02,
+      "end": 53.34,
+      "text": "that means is that let's say today, today you deposit $100 in that bank account."
+    },
+    {
+      "start": 53.34,
+      "end": 58.14,
+      "text": "If we wait one year and you just keep that in the bank account, then you'll have your"
+    },
+    {
+      "start": 58.14,
+      "end": 67.02,
+      "text": "$100, you'll have your $100, plus 10% on your $100 deposit, 10% of 100, is going to"
+    },
+    {
+      "start": 67.02,
+      "end": 69.1,
+      "text": "be another $10."
+    },
+    {
+      "start": 69.1,
+      "end": 74.9,
+      "text": "So after a year, you're going to have $110, $110."
+    },
+    {
+      "start": 74.9,
+      "end": 80.94,
+      "text": "You can just say I added 10% to the 100 and then after two years or a year after that"
+    },
+    {
+      "start": 80.94,
+      "end": 87.78,
+      "text": "first year, after two years, you're going to get 10% not just on the $100, you're going"
+    },
+    {
+      "start": 87.78,
+      "end": 90.18,
+      "text": "to get 10% on the $110."
+    },
+    {
+      "start": 90.18,
+      "end": 94.78,
+      "text": "So you get 10% on 110 is you're going to get another $11."
+    },
+    {
+      "start": 94.78,
+      "end": 96.54,
+      "text": "So 10% on 110 is $11."
+    },
+    {
+      "start": 96.54,
+      "end": 103.14,
+      "text": "So you're going to get 110, that was, you can imagine your deposit entering your second"
+    },
+    {
+      "start": 103.14,
+      "end": 107.78,
+      "text": "year and then you get plus 10% on that, not 10% on your initial deposit."
+    },
+    {
+      "start": 107.78,
+      "end": 109.74,
+      "text": "That's why we say it compounds."
+    },
+    {
+      "start": 109.74,
+      "end": 113.7,
+      "text": "You get interest on the interest from previous years."
+    },
+    {
+      "start": 113.7,
+      "end": 117.06,
+      "text": "So 110 plus now $11."
+    },
+    {
+      "start": 117.06,
+      "end": 119.98,
+      "text": "So every year, the amount of interest we're getting, if we don't withdraw anything, goes"
+    },
+    {
+      "start": 119.98,
+      "end": 120.98,
+      "text": "up."
+    },
+    {
+      "start": 120.98,
+      "end": 126.42,
+      "text": "So now we have $101, and why I could just keep doing that."
+    },
+    {
+      "start": 126.42,
+      "end": 131.62,
+      "text": "And the general way to figure out how much you have after, let's say, any years, is you"
+    },
+    {
+      "start": 131.62,
+      "end": 132.9,
+      "text": "multiply it."
+    },
+    {
+      "start": 132.9,
+      "end": 137.58,
+      "text": "So let's say my original, I'll use a little bit of algebra here."
+    },
+    {
+      "start": 137.58,
+      "end": 143.86,
+      "text": "So let's say this is my original deposit or my principal, however you want to view it."
+    },
+    {
+      "start": 143.86,
+      "end": 148.82,
+      "text": "After X years, so after one year, you would just multiply it to get to this number right"
+    },
+    {
+      "start": 148.82,
+      "end": 149.82,
+      "text": "here."
+    },
+    {
+      "start": 149.82,
+      "end": 151.82,
+      "text": "You multiply it by 1.1."
+    },
+    {
+      "start": 151.82,
+      "end": 152.82,
+      "text": "One, actually, let me do it this way."
+    },
+    {
+      "start": 152.82,
+      "end": 154.78,
+      "text": "I don't want to be too abstract."
+    },
+    {
+      "start": 154.78,
+      "end": 160.06,
+      "text": "So just to get the math here, so to get to this number right here, we just multiplied, that"
+    },
+    {
+      "start": 160.06,
+      "end": 168.5,
+      "text": "number right there is 100 times 1 plus 10%, or you could say 1.1."
+    },
+    {
+      "start": 168.5,
+      "end": 172.86,
+      "text": "Now this number right here is going to be this 110 times 1.1 again."
+    },
+    {
+      "start": 172.86,
+      "end": 180.02,
+      "text": "So it's this, it's the 100 times 1.1, which was this number right there."
+    },
+    {
+      "start": 180.02,
+      "end": 182.78,
+      "text": "And now we're going to multiply that times 1.1 again."
+    },
+    {
+      "start": 182.78,
+      "end": 185.58,
+      "text": "And remember, where does the 1.1 come from?"
+    },
+    {
+      "start": 185.58,
+      "end": 192.78,
+      "text": "1.1, 1.1 is the same thing as 100%, plus another 10%."
+    },
+    {
+      "start": 192.78,
+      "end": 193.78,
+      "text": "Right?"
+    },
+    {
+      "start": 193.78,
+      "end": 194.78,
+      "text": "That's what we're getting."
+    },
+    {
+      "start": 194.78,
+      "end": 199.54,
+      "text": "We have 100% of our original deposit, plus another 10%."
+    },
+    {
+      "start": 199.54,
+      "end": 201.98,
+      "text": "So we're multiplying by 1.1."
+    },
+    {
+      "start": 201.98,
+      "end": 202.98,
+      "text": "Here we're doing that twice."
+    },
+    {
+      "start": 202.98,
+      "end": 205.38,
+      "text": "We multiply it by 1.1 twice."
+    },
+    {
+      "start": 205.38,
+      "end": 207.98,
+      "text": "So after three years, how much money do we have?"
+    },
+    {
+      "start": 207.98,
+      "end": 215.54,
+      "text": "It's going to be, so after three years, we're going to have 100 times 1.1"
+    },
+    {
+      "start": 215.54,
+      "end": 219.06,
+      "text": "to the 1.1 to the third power."
+    },
+    {
+      "start": 219.06,
+      "end": 222.54,
+      "text": "After any years, and we're getting a little abstract year,"
+    },
+    {
+      "start": 222.54,
+      "end": 227.06,
+      "text": "we're going to have 100 times 1.1 to the nth power."
+    },
+    {
+      "start": 227.06,
+      "end": 230.06,
+      "text": "And now you can imagine this is not easy to calculate."
+    },
+    {
+      "start": 230.06,
+      "end": 234.46,
+      "text": "And if this was all the situation where we're dealing with 10%,"
+    },
+    {
+      "start": 234.46,
+      "end": 237.94,
+      "text": "if we were dealing a world would say, let's say it's 7%."
+    },
+    {
+      "start": 237.94,
+      "end": 243.06,
+      "text": "So let's say this is a different reality here, where we have 7% compounding annual"
+    },
+    {
+      "start": 243.06,
+      "end": 251.22,
+      "text": "interest, then after one year, we would have 100 times, instead of 1.1,"
+    },
+    {
+      "start": 251.22,
+      "end": 256.06,
+      "text": "it'd be 100%, plus 7%, or 1.07."
+    },
+    {
+      "start": 256.06,
+      "end": 259.02,
+      "text": "After, let's go to three years."
+    },
+    {
+      "start": 259.02,
+      "end": 261.06,
+      "text": "After three years, I could do two in between."
+    },
+    {
+      "start": 261.06,
+      "end": 268.9,
+      "text": "It'd be 100 times 1.07 to the third power, 1.07 times itself three times."
+    },
+    {
+      "start": 268.9,
+      "end": 271.98,
+      "text": "After n years, it'd be 1.07 to the nth power."
+    },
+    {
+      "start": 271.98,
+      "end": 275.98,
+      "text": "So I think you get the sense here that, although the idea is reasonably simple,"
+    },
+    {
+      "start": 275.98,
+      "end": 279.7,
+      "text": "to actually calculate compounding interest is actually pretty difficult."
+    },
+    {
+      "start": 279.7,
+      "end": 296.46,
+      "text": "And even more, let's say I would ask you, how long does it take to double your money?"
+    },
+    {
+      "start": 296.46,
+      "end": 300.1,
+      "text": "So if you were to just use this math right here, you'd have to say,"
+    },
+    {
+      "start": 300.1,
+      "end": 302.34,
+      "text": "gee, I would have to double my money."
+    },
+    {
+      "start": 302.34,
+      "end": 307.06,
+      "text": "I would have to start with $100, and I'm going to multiply that times, let's say,"
+    },
+    {
+      "start": 307.06,
+      "end": 312.5,
+      "text": "whatever, let's say it's a 10% interest, 1.1, or 1.10, depending on how you want to view it."
+    },
+    {
+      "start": 312.5,
+      "end": 317.02,
+      "text": "To the x is equal to, well, I'm going to double my money."
+    },
+    {
+      "start": 317.02,
+      "end": 319.54,
+      "text": "So it's going to have to equal to $200."
+    },
+    {
+      "start": 319.54,
+      "end": 321.74,
+      "text": "And now I'm going to have to solve for x."
+    },
+    {
+      "start": 321.74,
+      "end": 325.38,
+      "text": "And I'm going to have to do some logarithms here, and you can divide both sides by 100."
+    },
+    {
+      "start": 325.38,
+      "end": 329.1,
+      "text": "You get 1.1 to the x is equal to 2."
+    },
+    {
+      "start": 329.1,
+      "end": 331.78,
+      "text": "I just divided both sides by 100."
+    },
+    {
+      "start": 331.78,
+      "end": 336.66,
+      "text": "And then you could take the logarithm of both sides base 1.1, and you get x."
+    },
+    {
+      "start": 336.66,
+      "end": 339.78,
+      "text": "And I'm showing you that this is complicated on purpose."
+    },
+    {
+      "start": 339.78,
+      "end": 340.86,
+      "text": "And any of this is confusing."
+    },
+    {
+      "start": 340.86,
+      "end": 343.58,
+      "text": "There's multiple videos on how to solve these."
+    },
+    {
+      "start": 343.58,
+      "end": 347.42,
+      "text": "You get x is equal to log base 1.1 of 2."
+    },
+    {
+      "start": 347.42,
+      "end": 349.74,
+      "text": "And most of us cannot do this in our head."
+    },
+    {
+      "start": 349.74,
+      "end": 354.26,
+      "text": "So although the idea is simple, how long will it take for me to double my money"
+    },
+    {
+      "start": 354.26,
+      "end": 358.62,
+      "text": "to actually solve it, to get the exact answer, is not an easy thing to do."
+    },
+    {
+      "start": 358.62,
+      "end": 364.14,
+      "text": "You can just keep, if you have a simple calculator, you can kind of keep incrementing the number"
+    },
+    {
+      "start": 364.14,
+      "end": 366.7,
+      "text": "of years until you get a number that's close."
+    },
+    {
+      "start": 366.7,
+      "end": 367.94,
+      "text": "But no straightforward way to do it."
+    },
+    {
+      "start": 367.94,
+      "end": 369.26,
+      "text": "And this is what 10%."
+    },
+    {
+      "start": 369.26,
+      "end": 374.86,
+      "text": "If we're doing it with 9.3%, it just becomes even, even more difficult."
+    },
+    {
+      "start": 374.86,
+      "end": 378.26,
+      "text": "So what I'm going to do in the next video is I'm going to explain something called the"
+    },
+    {
+      "start": 378.26,
+      "end": 384.42,
+      "text": "rule of 72, which is an approximate way to figure out how long to answer this question."
+    },
+    {
+      "start": 384.42,
+      "end": 389.78,
+      "text": "How long does it take to double your, I forgot to write the most important word, how long does"
+    },
+    {
+      "start": 389.78,
+      "end": 392.46,
+      "text": "it take to double your money."
+    },
+    {
+      "start": 392.46,
+      "end": 395.86,
+      "text": "And we'll see how good of an approximation it is in that next video."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "m1",
+    "start": 65.0,
+    "end": 95.0,
+    "text": "Compound interest introduction example with $100 initial at 10% for 10 years showing growth",
+    "score": 95
+  },
+  {
+    "id": "m2",
+    "start": 180.0,
+    "end": 210.0,
+    "text": "Rule of 72 approximation: years to double equals 72 divided by interest rate percentage",
+    "score": 92
+  }
+]

@@ -1,0 +1,44 @@
+# neodev clipping — code + config only (per your choice: no videos/B-roll to GitHub)
+# GitHub blocks >100 MiB per file, recommends <1 GB repo, warns >5 GB
+
+# large media (your products)
+library/
+archive/
+ready_to_post/
+*.mp4
+*.mov
+*.wav
+*.mp3
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# binaries (vendor but not to GitHub)
+bin/*.exe
+bin/*.dll
+
+# secrets + tracking
+ledger.csv
+accounts.json
+*.log
+.env
+GEMINI_API_KEY
+
+# browser profiles (per-platform isolation)
+profiles/
+
+# openshorts clone (keep .git but not output)
+openshorts/output/
+openshorts/.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# postiz (Phase 2)
+postiz/
+
+openshorts/

@@ -1,0 +1,18 @@
+# brief.yaml — one per campaign (copy to campaigns/<slug>/brief.yaml)
+# Simple words: fill this before clipping. One line per field.
+niche: "finance/business" # finance/business | gaming/esports | politics/commentary
+source_license: "cc-by" # cc-by | cc0 | permission-letter | twitch-clip-safe | unknown (blocks QC)
+owner_permission: true # true if you have written permission or CC
+whop_mode: true # true = monetize via Whop Content Rewards (not YPP)
+rate: 1.0 # $ per 1K views (e.g., 1.0 = $1/1K)
+min_threshold: 2000 # views needed before payout starts
+max_payout: 1500 # $ cap per clip
+end_date: "2026-12-31" # campaign deadline
+duration_min: 15
+duration_max: 90
+fan_page: "neodev clipping" # brand shown on clip
+hashtags: ["#finance", "#business", "#moneytok"]
+music_policy: "wait" # wait = pause for your approval (you chose) | auto-strip
+music_approved: true # set true after you check transcript for music (Khan Academy has no music)
+disclaimer_source: true # copy source disclaimer if present (finance)
+language: "en"

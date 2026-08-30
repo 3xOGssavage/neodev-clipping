@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>neodev clipping — daily brief</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial}
+body{margin:0;background:#0f0f0f;color:#eaeaea}
+header{padding:16px 20px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:18px}
+a{color:#7aa5ff}
+.badge{display:inline-block;background:#222;border-radius:999px;padding:2px 8px;font-size:12px;margin-right:6px}
+.btn{border:0;border-radius:8px;padding:8px 12px;margin-right:8px;cursor:pointer;font-weight:600}
+.approve{background:#1d7a3a;color:#fff}.reject{background:#7a1d1d;color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;padding:20px}
+.card{background:#1a1a1a;border:1px solid #222;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card video{width:100%;aspect-ratio:9/16;background:#000;object-fit:contain}
+.card .meta{padding:12px;flex:1}
+.card h3{margin:0 0 4px;font-size:14px}
+.card .src{color:#888;font-size:11px;margin-bottom:6px}
+.card .dur{color:#aaa;font-size:12px}
+#ledger{margin:20px;border-collapse:collapse;width:calc(100% - 40px)}
+#ledger th,#ledger td{border:1px solid #222;padding:6px;font-size:12px;text-align:left}
+#status{padding:12px 20px;color:#888;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>neodev clipping — daily brief</h1>
+  <div>
+    <a href="../README.md">README</a> ·
+    <a href="../ledger.csv">ledger.csv</a> ·
+    <span id="today"></span> ·
+    <span class="badge">target $400/mo via Whop</span>
+  </div>
+</header>
+<div id="status">loading clips from <code>ready_to_post/tiktok/</code> ...</div>
+<div id="grid"></div>
+<table id="ledger">
+  <thead><tr><th>date</th><th>slug</th><th>platform</th><th>views</th><th>$</th><th>status</th></tr></thead>
+  <tbody id="tbody"></tbody>
+</table>
+<script>
+document.getElementById('today').textContent = new Date().toLocaleString();
+
+// Fetch ledger
+fetch('../ledger.csv').then(r=>r.text()).then(t=>{
+  const rows = t.trim().split('\n').slice(1);
+  const tb = document.getElementById('tbody');
+  rows.reverse().forEach(line=>{
+    if(!line.trim()) return;
+    const c = line.split(',');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td>${c[5]||''}</td>`;
+    tb.appendChild(tr);
+  });
+}).catch(()=>{});
+
+// Static manifest of clips we built. File:// cant list dirs in browser, so we hand-list.
+const CLIPS = [
+  {slug:'test-smoke', id:'m1', src:'../ready_to_post/tiktok/test-smoke_m1.mp4', srt:'../ready_to_post/tiktok/test-smoke_m1.srt', title:'Compound interest intro (Khan)', dur:30},
+  {slug:'test-smoke', id:'m2', src:'../ready_to_post/tiktok/test-smoke_m2.mp4', srt:'../ready_to_post/tiktok/test-smoke_m2.srt', title:'Compound interest example (Khan)', dur:30},
+  {slug:'mortgage-1', id:'m1', src:'../ready_to_post/tiktok/mortgage-1_m1.mp4', srt:'../ready_to_post/tiktok/mortgage-1_m1.srt', title:'Mortgage Interest Rates intro (Khan)', dur:30},
+  {slug:'mortgage-1', id:'m2', src:'../ready_to_post/tiktok/mortgage-1_m2.mp4', srt:'../ready_to_post/tiktok/mortgage-1_m2.srt', title:'Mortgage rates example (Khan)', dur:30},
+  {slug:'inflation-1', id:'m1', src:'../ready_to_post/tiktok/inflation-1_m1.mp4', srt:'../ready_to_post/tiktok/inflation-1_m1.srt', title:'Inflation intro (Crash Course Econ #7)', dur:30},
+  {slug:'inflation-1', id:'m2', src:'../ready_to_post/tiktok/inflation-1_m2.mp4', srt:'../ready_to_post/tiktok/inflation-1_m2.srt', title:'Inflation example (Crash Course)', dur:30},
+  {slug:'compound-1', id:'m1', src:'../ready_to_post/tiktok/compound-1_m1.mp4', srt:'../ready_to_post/tiktok/compound-1_m1.srt', title:'Compound Interest (Investopedia)', dur:30},
+];
+const grid = document.getElementById('grid');
+const status = document.getElementById('status');
+let loaded = 0, total = CLIPS.length;
+status.textContent = `built ${total} clips — review below (subs burned in via NVENC)`;
+CLIPS.forEach(c => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <video src="${c.src}" controls preload="metadata"></video>
+    <div class="meta">
+      <h3>${c.title}</h3>
+      <div class="src">${c.slug} · ${c.id} · ${c.dur}s</div>
+      <div style="margin-top:8px">
+        <button class="btn approve" onclick="mark('${c.slug}','${c.id}','approved',this)">✅ Approve</button>
+        <button class="btn reject" onclick="mark('${c.slug}','${c.id}','rejected',this)">❌ Reject</button>
+      </div>
+      <div class="dur" id="status-${c.slug}-${c.id}">pending review</div>
+    </div>`;
+  grid.appendChild(card);
+});
+function mark(slug, id, status, btn){
+  const k = `clipping-${slug}-${id}`;
+  localStorage.setItem(k, status);
+  const el = document.getElementById(`status-${slug}-${id}`);
+  el.textContent = `marked ${status} at ${new Date().toLocaleTimeString()}`;
+  btn.disabled = true;
+}
+// restore prior reviews
+CLIPS.forEach(c => {
+  const k = `clipping-${c.slug}-${c.id}`;
+  const v = localStorage.getItem(k);
+  if (v) {
+    const el = document.getElementById(`status-${c.slug}-${c.id}`);
+    if (el) el.textContent = `prior: ${v}`;
+  }
+});
+</script>
+</body>
+</html>

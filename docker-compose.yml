@@ -1,0 +1,57 @@
+# Wrapper compose for mutonby/openshorts (cloned in ./openshorts)
+# Use: docker compose up --build -d   (builds from ./openshorts/Dockerfile)
+# Verify: docker exec openshorts-backend nvidia-smi -L
+# Fallback: clip.py --no-docker runs faster-whisper directly on Windows (no Docker needed)
+services:
+  backend:
+    build: ./openshorts
+    container_name: openshorts-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./openshorts:/app
+      - /app/__pycache__
+      - ./openshorts/output:/app/output
+      - ./campaigns:/app/campaigns
+      - ./library:/app/library
+      - ./ready_to_post:/app/ready_to_post
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - WHISPER_MODEL=base
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+  frontend:
+    build:
+      context: ./openshorts/dashboard
+      target: dev
+    container_name: openshorts-frontend
+    ports:
+      - "5175:5173"
+    volumes:
+      - ./openshorts/dashboard:/app
+      - /app/node_modules
+    restart: unless-stopped
+    depends_on:
+      - backend
+  renderer:
+    build:
+      context: ./openshorts
+      dockerfile: render-service/Dockerfile
+    container_name: openshorts-renderer
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./openshorts/output:/output
+    environment:
+      - REMOTION_BUNDLE_PATH=/app/remotion
+      - OUTPUT_DIR=/output
+      - PORT=3100
+    restart: unless-stopped
+    depends_on:
+      - backend

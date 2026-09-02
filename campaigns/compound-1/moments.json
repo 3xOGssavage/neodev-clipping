@@ -1,9 +1,23 @@
 [
   {
     "id": "m1",
-    "start": 15.0,
-    "end": 45.0,
-    "text": "Compound Interest - Investopedia",
-    "score": 92
+    "start": 5.2,
+    "end": 14.98,
+    "text": "Compound interest is the interest and investor earns on his original investment,",
+    "score": 80
+  },
+  {
+    "id": "m2",
+    "start": 10.1,
+    "end": 19.34,
+    "text": "plus all the interest earned on the interest that has accumulated over time.",
+    "score": 76
+  },
+  {
+    "id": "m3",
+    "start": 14.78,
+    "end": 24.12,
+    "text": "It is easier to think of compound interest as interest on interest.",
+    "score": 67
   }
 ]

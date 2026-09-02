@@ -1,16 +1,23 @@
 [
   {
     "id": "m1",
-    "start": 30.0,
-    "end": 60.0,
-    "text": "Intro to Inflation and Bubbles - Crash Course Economics",
-    "score": 90
+    "start": 0.0,
+    "end": 7.76,
+    "text": "Jacob, you're a teacher, so on behalf of students everywhere,",
+    "score": 61
   },
   {
     "id": "m2",
-    "start": 249.60000000000002,
-    "end": 279.6,
-    "text": "Key example from Inflation and Bubbles - Crash Course Economics",
-    "score": 95
+    "start": 3.12,
+    "end": 9.6,
+    "text": "pop quiz on you!",
+    "score": 16
+  },
+  {
+    "id": "m3",
+    "start": 5.28,
+    "end": 12.54,
+    "text": "What was the average price of a new car in 1950?",
+    "score": 48
   }
 ]

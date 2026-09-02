@@ -1,0 +1,1452 @@
+{
+  "language": "en",
+  "duration": 119.8265625,
+  "segments": [
+    {
+      "start": 5.2,
+      "end": 9.98,
+      "text": "Compound interest is the interest and investor earns on his original investment,",
+      "words": [
+        {
+          "word": " Compound",
+          "start": 5.2,
+          "end": 6.06
+        },
+        {
+          "word": " interest",
+          "start": 6.06,
+          "end": 6.44
+        },
+        {
+          "word": " is",
+          "start": 6.44,
+          "end": 6.88
+        },
+        {
+          "word": " the",
+          "start": 6.88,
+          "end": 7.08
+        },
+        {
+          "word": " interest",
+          "start": 7.08,
+          "end": 7.5
+        },
+        {
+          "word": " and",
+          "start": 7.5,
+          "end": 7.74
+        },
+        {
+          "word": " investor",
+          "start": 7.74,
+          "end": 8.14
+        },
+        {
+          "word": " earns",
+          "start": 8.14,
+          "end": 8.54
+        },
+        {
+          "word": " on",
+          "start": 8.54,
+          "end": 8.8
+        },
+        {
+          "word": " his",
+          "start": 8.8,
+          "end": 8.96
+        },
+        {
+          "word": " original",
+          "start": 8.96,
+          "end": 9.36
+        },
+        {
+          "word": " investment,",
+          "start": 9.36,
+          "end": 9.98
+        }
+      ]
+    },
+    {
+      "start": 10.1,
+      "end": 14.34,
+      "text": "plus all the interest earned on the interest that has accumulated over time.",
+      "words": [
+        {
+          "word": " plus",
+          "start": 10.1,
+          "end": 10.48
+        },
+        {
+          "word": " all",
+          "start": 10.48,
+          "end": 10.74
+        },
+        {
+          "word": " the",
+          "start": 10.74,
+          "end": 10.9
+        },
+        {
+          "word": " interest",
+          "start": 10.9,
+          "end": 11.22
+        },
+        {
+          "word": " earned",
+          "start": 11.22,
+          "end": 11.62
+        },
+        {
+          "word": " on",
+          "start": 11.62,
+          "end": 11.98
+        },
+        {
+          "word": " the",
+          "start": 11.98,
+          "end": 12.16
+        },
+        {
+          "word": " interest",
+          "start": 12.16,
+          "end": 12.56
+        },
+        {
+          "word": " that",
+          "start": 12.56,
+          "end": 12.86
+        },
+        {
+          "word": " has",
+          "start": 12.86,
+          "end": 13.0
+        },
+        {
+          "word": " accumulated",
+          "start": 13.0,
+          "end": 13.48
+        },
+        {
+          "word": " over",
+          "start": 13.48,
+          "end": 13.92
+        },
+        {
+          "word": " time.",
+          "start": 13.92,
+          "end": 14.34
+        }
+      ]
+    },
+    {
+      "start": 14.78,
+      "end": 19.12,
+      "text": "It is easier to think of compound interest as interest on interest.",
+      "words": [
+        {
+          "word": " It",
+          "start": 14.78,
+          "end": 15.14
+        },
+        {
+          "word": " is",
+          "start": 15.14,
+          "end": 15.22
+        },
+        {
+          "word": " easier",
+          "start": 15.22,
+          "end": 15.58
+        },
+        {
+          "word": " to",
+          "start": 15.58,
+          "end": 15.7
+        },
+        {
+          "word": " think",
+          "start": 15.7,
+          "end": 15.9
+        },
+        {
+          "word": " of",
+          "start": 15.9,
+          "end": 16.06
+        },
+        {
+          "word": " compound",
+          "start": 16.06,
+          "end": 16.5
+        },
+        {
+          "word": " interest",
+          "start": 16.5,
+          "end": 16.94
+        },
+        {
+          "word": " as",
+          "start": 16.94,
+          "end": 17.34
+        },
+        {
+          "word": " interest",
+          "start": 17.34,
+          "end": 18.18
+        },
+        {
+          "word": " on",
+          "start": 18.18,
+          "end": 18.62
+        },
+        {
+          "word": " interest.",
+          "start": 18.62,
+          "end": 19.12
+        }
+      ]
+    },
+    {
+      "start": 19.6,
+      "end": 23.88,
+      "text": "To understand compound interest, let's first look at simple interest,",
+      "words": [
+        {
+          "word": " To",
+          "start": 19.6,
+          "end": 20.1
+        },
+        {
+          "word": " understand",
+          "start": 20.1,
+          "end": 20.6
+        },
+        {
+          "word": " compound",
+          "start": 20.6,
+          "end": 21.06
+        },
+        {
+          "word": " interest,",
+          "start": 21.06,
+          "end": 21.56
+        },
+        {
+          "word": " let's",
+          "start": 21.9,
+          "end": 22.22
+        },
+        {
+          "word": " first",
+          "start": 22.22,
+          "end": 22.42
+        },
+        {
+          "word": " look",
+          "start": 22.42,
+          "end": 22.66
+        },
+        {
+          "word": " at",
+          "start": 22.66,
+          "end": 22.92
+        },
+        {
+          "word": " simple",
+          "start": 22.92,
+          "end": 23.36
+        },
+        {
+          "word": " interest,",
+          "start": 23.36,
+          "end": 23.88
+        }
+      ]
+    },
+    {
+      "start": 24.16,
+      "end": 26.84,
+      "text": "the interest earned on the original principle only.",
+      "words": [
+        {
+          "word": " the",
+          "start": 24.16,
+          "end": 24.38
+        },
+        {
+          "word": " interest",
+          "start": 24.38,
+          "end": 24.72
+        },
+        {
+          "word": " earned",
+          "start": 24.72,
+          "end": 25.12
+        },
+        {
+          "word": " on",
+          "start": 25.12,
+          "end": 25.38
+        },
+        {
+          "word": " the",
+          "start": 25.38,
+          "end": 25.52
+        },
+        {
+          "word": " original",
+          "start": 25.52,
+          "end": 25.84
+        },
+        {
+          "word": " principle",
+          "start": 25.84,
+          "end": 26.38
+        },
+        {
+          "word": " only.",
+          "start": 26.38,
+          "end": 26.84
+        }
+      ]
+    },
+    {
+      "start": 27.22,
+      "end": 31.62,
+      "text": "Suppose you deposit $10,000 into a high interest savings account",
+      "words": [
+        {
+          "word": " Suppose",
+          "start": 27.22,
+          "end": 27.96
+        },
+        {
+          "word": " you",
+          "start": 27.96,
+          "end": 28.2
+        },
+        {
+          "word": " deposit",
+          "start": 28.2,
+          "end": 28.58
+        },
+        {
+          "word": " $10",
+          "start": 28.58,
+          "end": 28.94
+        },
+        {
+          "word": ",000",
+          "start": 28.94,
+          "end": 29.62
+        },
+        {
+          "word": " into",
+          "start": 29.62,
+          "end": 30.0
+        },
+        {
+          "word": " a",
+          "start": 30.0,
+          "end": 30.22
+        },
+        {
+          "word": " high",
+          "start": 30.22,
+          "end": 30.44
+        },
+        {
+          "word": " interest",
+          "start": 30.44,
+          "end": 30.78
+        },
+        {
+          "word": " savings",
+          "start": 30.78,
+          "end": 31.16
+        },
+        {
+          "word": " account",
+          "start": 31.16,
+          "end": 31.62
+        }
+      ]
+    },
+    {
+      "start": 31.62,
+      "end": 34.76,
+      "text": "and a 5% simple interest rate for three years.",
+      "words": [
+        {
+          "word": " and",
+          "start": 31.62,
+          "end": 31.98
+        },
+        {
+          "word": " a",
+          "start": 31.98,
+          "end": 32.06
+        },
+        {
+          "word": " 5",
+          "start": 32.06,
+          "end": 32.36
+        },
+        {
+          "word": "%",
+          "start": 32.36,
+          "end": 32.72
+        },
+        {
+          "word": " simple",
+          "start": 32.72,
+          "end": 33.3
+        },
+        {
+          "word": " interest",
+          "start": 33.3,
+          "end": 33.66
+        },
+        {
+          "word": " rate",
+          "start": 33.66,
+          "end": 33.94
+        },
+        {
+          "word": " for",
+          "start": 33.94,
+          "end": 34.12
+        },
+        {
+          "word": " three",
+          "start": 34.12,
+          "end": 34.4
+        },
+        {
+          "word": " years.",
+          "start": 34.4,
+          "end": 34.76
+        }
+      ]
+    },
+    {
+      "start": 35.42,
+      "end": 39.52,
+      "text": "The interest you earn each year is 5% times 10,000,",
+      "words": [
+        {
+          "word": " The",
+          "start": 35.42,
+          "end": 35.74
+        },
+        {
+          "word": " interest",
+          "start": 35.74,
+          "end": 36.06
+        },
+        {
+          "word": " you",
+          "start": 36.06,
+          "end": 36.28
+        },
+        {
+          "word": " earn",
+          "start": 36.28,
+          "end": 36.5
+        },
+        {
+          "word": " each",
+          "start": 36.5,
+          "end": 36.88
+        },
+        {
+          "word": " year",
+          "start": 36.88,
+          "end": 37.16
+        },
+        {
+          "word": " is",
+          "start": 37.16,
+          "end": 37.48
+        },
+        {
+          "word": " 5",
+          "start": 37.48,
+          "end": 37.84
+        },
+        {
+          "word": "%",
+          "start": 37.84,
+          "end": 38.24
+        },
+        {
+          "word": " times",
+          "start": 38.24,
+          "end": 38.76
+        },
+        {
+          "word": " 10",
+          "start": 38.76,
+          "end": 39.08
+        },
+        {
+          "word": ",000,",
+          "start": 39.08,
+          "end": 39.52
+        }
+      ]
+    },
+    {
+      "start": 39.82,
+      "end": 45.34,
+      "text": "which equals $500 for a total of $1,500 of interest at the end of year 3,",
+      "words": [
+        {
+          "word": " which",
+          "start": 39.82,
+          "end": 40.0
+        },
+        {
+          "word": " equals",
+          "start": 40.0,
+          "end": 40.26
+        },
+        {
+          "word": " $500",
+          "start": 40.26,
+          "end": 40.88
+        },
+        {
+          "word": " for",
+          "start": 40.88,
+          "end": 41.8
+        },
+        {
+          "word": " a",
+          "start": 41.8,
+          "end": 41.94
+        },
+        {
+          "word": " total",
+          "start": 41.94,
+          "end": 42.2
+        },
+        {
+          "word": " of",
+          "start": 42.2,
+          "end": 42.46
+        },
+        {
+          "word": " $1",
+          "start": 42.46,
+          "end": 42.64
+        },
+        {
+          "word": ",500",
+          "start": 42.64,
+          "end": 43.2
+        },
+        {
+          "word": " of",
+          "start": 43.2,
+          "end": 43.68
+        },
+        {
+          "word": " interest",
+          "start": 43.68,
+          "end": 44.0
+        },
+        {
+          "word": " at",
+          "start": 44.0,
+          "end": 44.32
+        },
+        {
+          "word": " the",
+          "start": 44.32,
+          "end": 44.46
+        },
+        {
+          "word": " end",
+          "start": 44.46,
+          "end": 44.68
+        },
+        {
+          "word": " of",
+          "start": 44.68,
+          "end": 44.84
+        },
+        {
+          "word": " year",
+          "start": 44.84,
+          "end": 44.98
+        },
+        {
+          "word": " 3,",
+          "start": 44.98,
+          "end": 45.34
+        }
+      ]
+    },
+    {
+      "start": 45.68,
+      "end": 48.54,
+      "text": "$500 plus 500 plus 500.",
+      "words": [
+        {
+          "word": " $500",
+          "start": 45.68,
+          "end": 46.24
+        },
+        {
+          "word": " plus",
+          "start": 46.24,
+          "end": 46.98
+        },
+        {
+          "word": " 500",
+          "start": 46.98,
+          "end": 47.64
+        },
+        {
+          "word": " plus",
+          "start": 47.64,
+          "end": 47.9
+        },
+        {
+          "word": " 500.",
+          "start": 47.9,
+          "end": 48.54
+        }
+      ]
+    },
+    {
+      "start": 49.04,
+      "end": 55.34,
+      "text": "Now instead, suppose that you deposit the same $10,000 at 5% interest compounded annually.",
+      "words": [
+        {
+          "word": " Now",
+          "start": 49.04,
+          "end": 49.26
+        },
+        {
+          "word": " instead,",
+          "start": 49.26,
+          "end": 49.6
+        },
+        {
+          "word": " suppose",
+          "start": 50.12,
+          "end": 50.44
+        },
+        {
+          "word": " that",
+          "start": 50.44,
+          "end": 50.62
+        },
+        {
+          "word": " you",
+          "start": 50.62,
+          "end": 50.74
+        },
+        {
+          "word": " deposit",
+          "start": 50.74,
+          "end": 51.2
+        },
+        {
+          "word": " the",
+          "start": 51.2,
+          "end": 51.42
+        },
+        {
+          "word": " same",
+          "start": 51.42,
+          "end": 51.72
+        },
+        {
+          "word": " $10",
+          "start": 51.72,
+          "end": 52.14
+        },
+        {
+          "word": ",000",
+          "start": 52.14,
+          "end": 52.82
+        },
+        {
+          "word": " at",
+          "start": 52.82,
+          "end": 53.06
+        },
+        {
+          "word": " 5",
+          "start": 53.06,
+          "end": 53.38
+        },
+        {
+          "word": "%",
+          "start": 53.38,
+          "end": 53.72
+        },
+        {
+          "word": " interest",
+          "start": 53.72,
+          "end": 54.16
+        },
+        {
+          "word": " compounded",
+          "start": 54.16,
+          "end": 54.88
+        },
+        {
+          "word": " annually.",
+          "start": 54.88,
+          "end": 55.34
+        }
+      ]
+    },
+    {
+      "start": 55.88,
+      "end": 59.66,
+      "text": "In year 1, the interest you earn is the same, $500.",
+      "words": [
+        {
+          "word": " In",
+          "start": 55.88,
+          "end": 56.2
+        },
+        {
+          "word": " year",
+          "start": 56.2,
+          "end": 56.44
+        },
+        {
+          "word": " 1,",
+          "start": 56.44,
+          "end": 56.82
+        },
+        {
+          "word": " the",
+          "start": 57.12,
+          "end": 57.2
+        },
+        {
+          "word": " interest",
+          "start": 57.2,
+          "end": 57.52
+        },
+        {
+          "word": " you",
+          "start": 57.52,
+          "end": 57.74
+        },
+        {
+          "word": " earn",
+          "start": 57.74,
+          "end": 58.02
+        },
+        {
+          "word": " is",
+          "start": 58.02,
+          "end": 58.2
+        },
+        {
+          "word": " the",
+          "start": 58.2,
+          "end": 58.32
+        },
+        {
+          "word": " same,",
+          "start": 58.32,
+          "end": 58.62
+        },
+        {
+          "word": " $500.",
+          "start": 58.92,
+          "end": 59.66
+        }
+      ]
+    },
+    {
+      "start": 59.66,
+      "end": 66.1,
+      "text": "But in year 2, the interest you earn is 5% times 10,500.",
+      "words": [
+        {
+          "word": " But",
+          "start": 59.66,
+          "end": 60.84
+        },
+        {
+          "word": " in",
+          "start": 60.84,
+          "end": 61.02
+        },
+        {
+          "word": " year",
+          "start": 61.02,
+          "end": 61.18
+        },
+        {
+          "word": " 2,",
+          "start": 61.18,
+          "end": 61.54
+        },
+        {
+          "word": " the",
+          "start": 62.08,
+          "end": 62.2
+        },
+        {
+          "word": " interest",
+          "start": 62.2,
+          "end": 62.44
+        },
+        {
+          "word": " you",
+          "start": 62.44,
+          "end": 62.68
+        },
+        {
+          "word": " earn",
+          "start": 62.68,
+          "end": 62.92
+        },
+        {
+          "word": " is",
+          "start": 62.92,
+          "end": 63.26
+        },
+        {
+          "word": " 5",
+          "start": 63.26,
+          "end": 63.74
+        },
+        {
+          "word": "%",
+          "start": 63.74,
+          "end": 64.18
+        },
+        {
+          "word": " times",
+          "start": 64.18,
+          "end": 64.82
+        },
+        {
+          "word": " 10",
+          "start": 64.82,
+          "end": 65.08
+        },
+        {
+          "word": ",500.",
+          "start": 65.08,
+          "end": 66.1
+        }
+      ]
+    },
+    {
+      "start": 66.4,
+      "end": 70.02,
+      "text": "The original amount plus the interest you earned in year 1.",
+      "words": [
+        {
+          "word": " The",
+          "start": 66.4,
+          "end": 66.72
+        },
+        {
+          "word": " original",
+          "start": 66.72,
+          "end": 67.14
+        },
+        {
+          "word": " amount",
+          "start": 67.14,
+          "end": 67.58
+        },
+        {
+          "word": " plus",
+          "start": 67.58,
+          "end": 68.1
+        },
+        {
+          "word": " the",
+          "start": 68.1,
+          "end": 68.3
+        },
+        {
+          "word": " interest",
+          "start": 68.3,
+          "end": 68.68
+        },
+        {
+          "word": " you",
+          "start": 68.68,
+          "end": 68.9
+        },
+        {
+          "word": " earned",
+          "start": 68.9,
+          "end": 69.2
+        },
+        {
+          "word": " in",
+          "start": 69.2,
+          "end": 69.5
+        },
+        {
+          "word": " year",
+          "start": 69.5,
+          "end": 69.74
+        },
+        {
+          "word": " 1.",
+          "start": 69.74,
+          "end": 70.02
+        }
+      ]
+    },
+    {
+      "start": 70.78,
+      "end": 74.1,
+      "text": "So the second year's interest is $525.",
+      "words": [
+        {
+          "word": " So",
+          "start": 70.78,
+          "end": 71.0
+        },
+        {
+          "word": " the",
+          "start": 71.0,
+          "end": 71.16
+        },
+        {
+          "word": " second",
+          "start": 71.16,
+          "end": 71.46
+        },
+        {
+          "word": " year's",
+          "start": 71.46,
+          "end": 71.9
+        },
+        {
+          "word": " interest",
+          "start": 71.9,
+          "end": 72.22
+        },
+        {
+          "word": " is",
+          "start": 72.22,
+          "end": 72.64
+        },
+        {
+          "word": " $525.",
+          "start": 72.64,
+          "end": 74.1
+        }
+      ]
+    },
+    {
+      "start": 74.78,
+      "end": 79.56,
+      "text": "In year 3, you earn 5% interest on $11,025.",
+      "words": [
+        {
+          "word": " In",
+          "start": 74.78,
+          "end": 75.32
+        },
+        {
+          "word": " year",
+          "start": 75.32,
+          "end": 75.6
+        },
+        {
+          "word": " 3,",
+          "start": 75.6,
+          "end": 76.02
+        },
+        {
+          "word": " you",
+          "start": 76.4,
+          "end": 76.54
+        },
+        {
+          "word": " earn",
+          "start": 76.54,
+          "end": 76.72
+        },
+        {
+          "word": " 5",
+          "start": 76.72,
+          "end": 77.08
+        },
+        {
+          "word": "%",
+          "start": 77.08,
+          "end": 77.4
+        },
+        {
+          "word": " interest",
+          "start": 77.4,
+          "end": 77.84
+        },
+        {
+          "word": " on",
+          "start": 77.84,
+          "end": 78.12
+        },
+        {
+          "word": " $11",
+          "start": 78.12,
+          "end": 78.46
+        },
+        {
+          "word": ",025.",
+          "start": 78.46,
+          "end": 79.56
+        }
+      ]
+    },
+    {
+      "start": 80.16,
+      "end": 86.78,
+      "text": "$10,000 plus 500, year 1 interest plus 525, year 2 interest",
+      "words": [
+        {
+          "word": " $10",
+          "start": 80.16,
+          "end": 80.74
+        },
+        {
+          "word": ",000",
+          "start": 80.74,
+          "end": 81.46
+        },
+        {
+          "word": " plus",
+          "start": 81.46,
+          "end": 81.82
+        },
+        {
+          "word": " 500,",
+          "start": 81.82,
+          "end": 82.52
+        },
+        {
+          "word": " year",
+          "start": 82.84,
+          "end": 83.04
+        },
+        {
+          "word": " 1",
+          "start": 83.04,
+          "end": 83.28
+        },
+        {
+          "word": " interest",
+          "start": 83.28,
+          "end": 83.72
+        },
+        {
+          "word": " plus",
+          "start": 83.72,
+          "end": 84.2
+        },
+        {
+          "word": " 525,",
+          "start": 84.2,
+          "end": 85.42
+        },
+        {
+          "word": " year",
+          "start": 85.82,
+          "end": 85.96
+        },
+        {
+          "word": " 2",
+          "start": 85.96,
+          "end": 86.22
+        },
+        {
+          "word": " interest",
+          "start": 86.22,
+          "end": 86.78
+        }
+      ]
+    },
+    {
+      "start": 86.78,
+      "end": 91.0,
+      "text": "for an interest payment of $551.25.",
+      "words": [
+        {
+          "word": " for",
+          "start": 86.78,
+          "end": 87.38
+        },
+        {
+          "word": " an",
+          "start": 87.38,
+          "end": 87.64
+        },
+        {
+          "word": " interest",
+          "start": 87.64,
+          "end": 87.96
+        },
+        {
+          "word": " payment",
+          "start": 87.96,
+          "end": 88.34
+        },
+        {
+          "word": " of",
+          "start": 88.34,
+          "end": 88.66
+        },
+        {
+          "word": " $551",
+          "start": 88.66,
+          "end": 89.82
+        },
+        {
+          "word": ".25.",
+          "start": 89.82,
+          "end": 91.0
+        }
+      ]
+    },
+    {
+      "start": 91.8,
+      "end": 99.48,
+      "text": "In total, you earn $1576.25 in interest over three years with compounding interest",
+      "words": [
+        {
+          "word": " In",
+          "start": 91.8,
+          "end": 92.38
+        },
+        {
+          "word": " total,",
+          "start": 92.38,
+          "end": 92.8
+        },
+        {
+          "word": " you",
+          "start": 93.16,
+          "end": 93.28
+        },
+        {
+          "word": " earn",
+          "start": 93.28,
+          "end": 93.5
+        },
+        {
+          "word": " $1576",
+          "start": 93.5,
+          "end": 95.36
+        },
+        {
+          "word": ".25",
+          "start": 95.36,
+          "end": 96.6
+        },
+        {
+          "word": " in",
+          "start": 96.6,
+          "end": 96.96
+        },
+        {
+          "word": " interest",
+          "start": 96.96,
+          "end": 97.24
+        },
+        {
+          "word": " over",
+          "start": 97.24,
+          "end": 97.56
+        },
+        {
+          "word": " three",
+          "start": 97.56,
+          "end": 97.94
+        },
+        {
+          "word": " years",
+          "start": 97.94,
+          "end": 98.16
+        },
+        {
+          "word": " with",
+          "start": 98.16,
+          "end": 98.42
+        },
+        {
+          "word": " compounding",
+          "start": 98.42,
+          "end": 99.14
+        },
+        {
+          "word": " interest",
+          "start": 99.14,
+          "end": 99.48
+        }
+      ]
+    },
+    {
+      "start": 99.48,
+      "end": 106.12,
+      "text": "versus $1500 with simple interest, a difference of $76.25.",
+      "words": [
+        {
+          "word": " versus",
+          "start": 99.48,
+          "end": 100.22
+        },
+        {
+          "word": " $1500",
+          "start": 100.22,
+          "end": 101.4
+        },
+        {
+          "word": " with",
+          "start": 101.4,
+          "end": 101.9
+        },
+        {
+          "word": " simple",
+          "start": 101.9,
+          "end": 102.24
+        },
+        {
+          "word": " interest,",
+          "start": 102.24,
+          "end": 102.68
+        },
+        {
+          "word": " a",
+          "start": 103.1,
+          "end": 103.3
+        },
+        {
+          "word": " difference",
+          "start": 103.3,
+          "end": 103.58
+        },
+        {
+          "word": " of",
+          "start": 103.58,
+          "end": 103.94
+        },
+        {
+          "word": " $76",
+          "start": 103.94,
+          "end": 104.8
+        },
+        {
+          "word": ".25.",
+          "start": 104.8,
+          "end": 106.12
+        }
+      ]
+    },
+    {
+      "start": 106.7,
+      "end": 111.56,
+      "text": "The effect of compounding becomes especially powerful over longer time periods",
+      "words": [
+        {
+          "word": " The",
+          "start": 106.7,
+          "end": 107.24
+        },
+        {
+          "word": " effect",
+          "start": 107.24,
+          "end": 107.54
+        },
+        {
+          "word": " of",
+          "start": 107.54,
+          "end": 107.8
+        },
+        {
+          "word": " compounding",
+          "start": 107.8,
+          "end": 108.42
+        },
+        {
+          "word": " becomes",
+          "start": 108.42,
+          "end": 108.76
+        },
+        {
+          "word": " especially",
+          "start": 108.76,
+          "end": 109.32
+        },
+        {
+          "word": " powerful",
+          "start": 109.32,
+          "end": 110.06
+        },
+        {
+          "word": " over",
+          "start": 110.06,
+          "end": 110.36
+        },
+        {
+          "word": " longer",
+          "start": 110.36,
+          "end": 110.72
+        },
+        {
+          "word": " time",
+          "start": 110.72,
+          "end": 111.12
+        },
+        {
+          "word": " periods",
+          "start": 111.12,
+          "end": 111.56
+        }
+      ]
+    },
+    {
+      "start": 111.56,
+      "end": 114.9,
+      "text": "as the amount of earned interest becomes larger and larger.",
+      "words": [
+        {
+          "word": " as",
+          "start": 111.56,
+          "end": 112.1
+        },
+        {
+          "word": " the",
+          "start": 112.1,
+          "end": 112.26
+        },
+        {
+          "word": " amount",
+          "start": 112.26,
+          "end": 112.5
+        },
+        {
+          "word": " of",
+          "start": 112.5,
+          "end": 112.7
+        },
+        {
+          "word": " earned",
+          "start": 112.7,
+          "end": 112.88
+        },
+        {
+          "word": " interest",
+          "start": 112.88,
+          "end": 113.32
+        },
+        {
+          "word": " becomes",
+          "start": 113.32,
+          "end": 113.68
+        },
+        {
+          "word": " larger",
+          "start": 113.68,
+          "end": 114.22
+        },
+        {
+          "word": " and",
+          "start": 114.22,
+          "end": 114.52
+        },
+        {
+          "word": " larger.",
+          "start": 114.52,
+          "end": 114.9
+        }
+      ]
+    },
+    {
+      "start": 114.9,
+      "end": 115.38,
+      "text": "In year 2, the interest you earn is 5% times 10,000.",
+      "words": [
+        {
+          "word": " In",
+          "start": 114.9,
+          "end": 114.92
+        },
+        {
+          "word": " year",
+          "start": 114.92,
+          "end": 114.92
+        },
+        {
+          "word": " 2,",
+          "start": 114.92,
+          "end": 115.12
+        },
+        {
+          "word": " the",
+          "start": 115.36,
+          "end": 115.36
+        },
+        {
+          "word": " interest",
+          "start": 115.36,
+          "end": 115.38
+        },
+        {
+          "word": " you",
+          "start": 115.38,
+          "end": 115.38
+        },
+        {
+          "word": " earn",
+          "start": 115.38,
+          "end": 115.38
+        },
+        {
+          "word": " is",
+          "start": 115.38,
+          "end": 115.38
+        },
+        {
+          "word": " 5",
+          "start": 115.38,
+          "end": 115.38
+        },
+        {
+          "word": "%",
+          "start": 115.38,
+          "end": 115.38
+        },
+        {
+          "word": " times",
+          "start": 115.38,
+          "end": 115.38
+        },
+        {
+          "word": " 10",
+          "start": 115.38,
+          "end": 115.38
+        },
+        {
+          "word": ",000.",
+          "start": 115.38,
+          "end": 115.38
+        }
+      ]
+    }
+  ]
+}

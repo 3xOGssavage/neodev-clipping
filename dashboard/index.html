@@ -1,135 +1,441 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>neodev clipping — daily brief v3 polished</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>tailwind.config={darkMode:'class'}</script>
-<style>
-*{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
-::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-thumb{background:#222;border-radius:999px}
-.card video{width:100%;aspect-ratio:9/16;background:#000;object-fit:cover}
-</style>
-</head><body class="bg-[#0a0a0a] text-[#eaeaea] min-h-screen flex">
-<!-- Sidebar 240px shadcn -->
-<aside class="w-[240px] bg-[#0f0f0f] border-r border-[#1e1e1e] p-[18px] fixed top-0 bottom-0 left-0 overflow-auto hidden lg:block">
-<div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-[#1d7a3a] flex items-center justify-center font-bold">N</div><div><div class="font-semibold leading-none">neodev clipping</div><div class="text-[11px] text-zinc-500">daily brief • v3 polished • file://</div></div></div>
-<nav class="mt-6 flex flex-col gap-2">
-<a class="px-3 py-2 rounded-lg bg-[#1a2a1a] border border-[#2a4a2a] text-[#b6f0b6] text-sm flex justify-between" href="#pending">Pending <span id="c-pending" class="bg-[#1d7a3a] text-white px-2 rounded-full text-xs">0</span></a>
-<a class="px-3 py-2 rounded-lg bg-[#181818] border border-[#222] text-zinc-400 text-sm flex justify-between" href="#approved">Approved <span id="c-approved2" class="bg-[#222] px-2 rounded-full text-xs">0</span></a>
-<a class="px-3 py-2 rounded-lg bg-[#181818] border border-[#222] text-zinc-400 text-sm flex justify-between" href="#posted">Posted <span id="c-posted">0</span></a>
-<a class="px-3 py-2 rounded-lg bg-[#181818] border border-[#222] text-zinc-400 text-sm" href="#archive">Archive</a>
-</nav>
-<div class="mt-6 grid grid-cols-2 gap-3">
-<div class="bg-[#141414] border border-[#222] rounded-xl p-3"><div class="text-[11px] text-zinc-500">Pending</div><div id="k-pending" class="text-2xl font-bold">0</div></div>
-<div class="bg-[#141414] border border-[#222] rounded-xl p-3"><div class="text-[11px] text-zinc-500">Approved today</div><div id="k-approved" class="text-2xl font-bold text-[#b6f0b6]">0</div></div>
-<div class="bg-[#141414] border border-[#222] rounded-xl p-3"><div class="text-[11px] text-zinc-500">Posts this week</div><div id="k-posts" class="text-2xl font-bold">0</div></div>
-<div class="bg-[#141414] border border-[#222] rounded-xl p-3"><div class="text-[11px] text-zinc-500">Est. $ (ledger)</div><div id="k-est" class="text-2xl font-bold">$0</div></div>
-</div>
-<div class="mt-4 bg-[#141414] border border-[#222] rounded-xl p-3">
-<div class="text-xs text-zinc-400">Ledger bar (last 14d)</div>
-<div class="h-2 bg-[#1e2a1e] rounded-full overflow-hidden mt-2"><div id="bar" class="h-full bg-[#1d7a3a] w-[35%]"></div></div>
-<div class="text-[11px] text-zinc-500 mt-2">Blended $1.60 (7 Whop $1 +3 Vyro $3) → 250K for $400 • Live INR 95.6563</div>
-</div>
-<div class="mt-4 flex gap-2">
-<button class="flex-1 bg-[#1a1a1a] border border-[#222] text-zinc-300 rounded-lg px-3 py-2 text-sm" onclick="compare()">Compare 2</button>
-<button class="flex-1 bg-[#1a1a1a] border border-[#222] text-zinc-300 rounded-lg px-3 py-2 text-sm" onclick="clearVotes()">Clear</button>
-</div>
-<div class="mt-3 text-[11px] text-zinc-500">Pexels: <span id="pexels">.env: ZCB1…PcbnK (200/hr) portrait 1080×1920</span> • Inter 42pt lower-middle third • 5 whooshes</div>
-<div class="mt-3 text-[11px] text-zinc-600">Full research <a class="text-[#6ea8fe]" href="../docs/research-clipping-2026-v4.md">v4 built on v3 patched</a></div>
-</aside>
-<!-- Main -->
-<main class="flex-1 lg:ml-[240px] p-4 lg:p-6">
-<header class="flex flex-wrap justify-between gap-4 items-start">
-<div><h1 class="text-xl font-semibold">Pending Review — 12 polished clips</h1><p class="text-sm text-zinc-500 mt-1">Yellow 42pt lower-middle third safe 960×1386 • bigram 0.4s • vertical-native B-roll 1080×1920 3-5s front-load 1.2s • whoosh pool 5 • loudnorm • NVENC 13-16×</p></div>
-<div class="flex gap-2"><span class="bg-[#1e1e1e] border border-[#2a2a2a] rounded-full px-3 py-1 text-xs">12 clips • 4 campaigns • 3 platforms + FB</span><span class="bg-[#1d7a3a] text-white rounded-full px-3 py-1 text-xs">v3 polished</span></div>
-</header>
-<!-- Grid 380px -->
-<div id="grid" class="grid gap-4 mt-6" style="grid-template-columns:repeat(auto-fill,minmax(380px,1fr))"></div>
-<!-- Compare -->
-<div id="compare" class="hidden mt-6 bg-[#141414] border border-[#222] rounded-xl p-4">
-<h3 class="font-semibold">Side-by-side compare</h3><div class="flex gap-4 mt-3"><video id="v1" controls class="w-1/2 aspect-[9/16] bg-black rounded-xl"></video><video id="v2" controls class="w-1/2 aspect-[9/16] bg-black rounded-xl"></video></div>
-<div class="mt-3 flex gap-2"><button class="bg-[#1a1a1a] border border-[#222] rounded-lg px-3 py-2 text-sm" onclick="syncPlay()">Sync play/pause</button><button class="bg-[#1a1a1a] border border-[#222] rounded-lg px-3 py-2 text-sm" onclick="document.getElementById('compare').classList.add('hidden')">Close</button></div>
-</div>
-<!-- Ledger -->
-<h3 class="font-semibold mt-8">Ledger (local)</h3>
-<div class="bg-[#141414] border border-[#222] rounded-xl overflow-hidden mt-3">
-<table class="w-full text-sm"><thead class="text-zinc-500 text-xs uppercase bg-[#0f0f0f]"><tr><th class="p-3 text-left">date</th><th class="p-3 text-left">slug</th><th class="p-3 text-left">platform</th><th class="p-3 text-left">views</th><th class="p-3 text-left">$</th><th class="p-3 text-left">Status</th></tr></thead><tbody id="ledger" class="divide-y divide-[#1e1e1e]"></tbody></table>
-</div>
-<div class="text-xs text-zinc-600 mt-3">Blended $1.60 → 250K for $400 • Live INR 95.6563 • Whop $0.20-6 avg ~$1 • Vyro $3 <a class="text-[#6ea8fe]" href="https://vyro.com/discover">vyro.com/discover</a> • No subagents, inside folder only</div>
-</main>
-<script>
-const CLIPS=[
- ["test-smoke_m1","test-smoke m1 (Khan compound)","../ready_to_post/tiktok/test-smoke_m1.mp4","Khan compound • per-word bigram 0.4s • lower-middle third"],
- ["test-smoke_m2","test-smoke m2","../ready_to_post/tiktok/test-smoke_m2.mp4","per-word • yellow 42pt • safe 960×1386"],
- ["test-smoke_m3","test-smoke m3","../ready_to_post/tiktok/test-smoke_m3.mp4","vertical 9:16 • loudnorm"],
- ["mortgage-1_m1","mortgage-1 m1 (Khan mortgage)","../ready_to_post/tiktok/mortgage-1_m1.mp4","mortgage • bigram chunk • whoosh pool"],
- ["mortgage-1_m2","mortgage-1 m2","../ready_to_post/tiktok/mortgage-1_m2.mp4","per-word • MarginV 150"],
- ["mortgage-1_m3","mortgage-1 m3","../ready_to_post/tiktok/mortgage-1_m3.mp4","face bubble fallback center"],
- ["inflation-1_m1","inflation-1 m1 (Crash Course)","../ready_to_post/tiktok/inflation-1_m1.mp4","inflation • vertical-native B-roll"],
- ["inflation-1_m2","inflation-1 m2","../ready_to_post/tiktok/inflation-1_m2.mp4","3-5s front-load 1.2s"],
- ["inflation-1_m3","inflation-1 m3","../ready_to_post/tiktok/inflation-1_m3.mp4","color-match grade"],
- ["compound-1_m1","compound-1 m1 (Investopedia)","../ready_to_post/tiktok/compound-1_m1.mp4","compound • 9:16 1080×1920"],
- ["compound-1_m2","compound-1 m2","../ready_to_post/tiktok/compound-1_m2.mp4","whoosh pool 5 rotate"],
- ["compound-1_m3","compound-1 m3","../ready_to_post/tiktok/compound-1_m3.mp4","loudnorm I=-16"],
-];
-let votes=JSON.parse(localStorage.getItem("votes")||"{}");
-function saveVotes(){localStorage.setItem("votes",JSON.stringify(votes)); updateKPI();}
-function updateKPI(){
- let a=0; for(let k in votes) if(votes[k]=="approve") a++;
- let pending=CLIPS.length - Object.keys(votes).length;
- document.getElementById("c-pending").textContent=pending;
- document.getElementById("c-approved2").textContent=a;
- document.getElementById("k-pending").textContent=pending;
- document.getElementById("k-approved").textContent=a;
- document.getElementById("k-posts").textContent=(JSON.parse(localStorage.getItem("posts")||"0")||0);
- let est=document.getElementById("k-est"); if(window._est!==undefined) est.textContent="$"+window._est;
- document.getElementById("bar").style.width=Math.round((a/CLIPS.length)*100)+"%";
-}
-function clearVotes(){ if(confirm("Clear all ✅/❌?")){ votes={}; localStorage.removeItem("votes"); render(); }}
-let selected=[];
-function toggleSelect(id){
- let i=selected.indexOf(id); if(i>=0) selected.splice(i,1); else { if(selected.length>=2) selected.shift(); selected.push(id); }
- document.querySelectorAll(".card").forEach(c=>{ c.style.outline = selected.includes(c.dataset.id) ? "2px solid #1d7a3a" : "none"; c.style.borderColor = selected.includes(c.dataset.id) ? "#1d7a3a" : "#222"; });
-}
-function compare(){
- if(selected.length!==2) return alert("Select 2 clips (click Compare on 2 cards) then Compare 2");
- document.getElementById("compare").classList.remove("hidden");
- document.getElementById("v1").src="../ready_to_post/tiktok/"+selected[0]+".mp4";
- document.getElementById("v2").src="../ready_to_post/tiktok/"+selected[1]+".mp4";
- window.scrollTo({top: document.getElementById("compare").offsetTop, behavior:"smooth"});
-}
-function syncPlay(){
- const v1=document.getElementById("v1"), v2=document.getElementById("v2");
- if(v1.paused){ v1.play(); v2.play(); } else { v1.pause(); v2.pause(); }
- v1.currentTime = Math.min(v1.currentTime, v2.currentTime);
- v2.currentTime = v1.currentTime;
- [v1,v2].forEach((v,i)=>{ v.onplay=()=>{ (i==0?v2:v1).play(); }; v.onpause=()=>{ (i==0?v2:v1).pause(); }; v.onseeked=()=>{ (i==0?v2:v1).currentTime=v.currentTime; }; });
-}
-function render(){
- const g=document.getElementById("grid"); g.innerHTML="";
- CLIPS.forEach(([id,title,src,desc])=>{
-  const v=votes[id]||"";
-  const badge=v? (v=="approve"?'<span class="bg-[#1d7a3a] text-white text-xs px-2 py-1 rounded-full">Approved</span>':'<span class="bg-[#7a1d1d] text-white text-xs px-2 py-1 rounded-full">Rejected</span>'):'<span class="bg-[#222] text-zinc-400 text-xs px-2 py-1 rounded-full border border-[#333]">Pending</span>';
-  const el=document.createElement("div"); el.className="card bg-[#141414] border border-[#222] rounded-xl overflow-hidden flex flex-col"; el.dataset.id=id;
-  el.innerHTML=`<video src="${src}" controls preload="metadata" class="w-full aspect-[9/16] bg-black object-cover"></video>
-  <div class="p-3 border-t border-[#222]"><div class="flex justify-between items-start gap-2"><h3 class="font-medium text-sm leading-tight">${title}</h3>${badge}</div><p class="text-xs text-zinc-500 mt-1">${id} • 9:16 1080×1920 • ${desc}</p></div>
-  <div class="flex gap-2 p-3 border-t border-[#1e1e1e] bg-[#0f0f0f]"><button class="flex-1 bg-[#1d7a3a] hover:bg-[#15803d] text-white rounded-lg px-3 py-2 text-sm font-medium" onclick="vote('${id}','approve')">✅ Approve</button><button class="flex-1 bg-[#1a1a1a] border border-[#2a2a2a] hover:bg-[#7a1d1d] text-zinc-300 rounded-lg px-3 py-2 text-sm" onclick="vote('${id}','reject')">❌ Reject</button><button class="bg-[#181818] border border-[#222] text-zinc-400 rounded-lg px-3 py-2 text-xs" onclick="toggleSelect('${id}')">Compare</button></div>`;
-  g.appendChild(el);
- });
- updateKPI();
-}
-function vote(id,val){ votes[id]=val; saveVotes(); render();
- let posts=parseInt(localStorage.getItem("posts")||"0"); if(val=="approve"){ posts++; localStorage.setItem("posts",posts); }
-}
-render();
-fetch("../ledger.csv").then(r=>r.text()).then(t=>{
- const rows=t.trim().split("\n").slice(1); let html="", est=0;
- rows.forEach(r=>{ if(!r) return; const [date,slug,plat,views,earn,status]=r.split(","); html+=`<tr class="hover:bg-[#0f0f0f]"><td class="p-3">${date}</td><td class="p-3">${slug}</td><td class="p-3">${plat}</td><td class="p-3">${views}</td><td class="p-3">$${earn}</td><td class="p-3"><span class="bg-[#1e2a1e] border border-[#2a4a2a] text-[#b6f0b6] px-2 py-1 rounded-full text-xs">${status}</span></td></tr>`; est+=parseFloat(earn)||0; });
- document.getElementById("ledger").innerHTML=html; window._est=est.toFixed(2); updateKPI();
- const barW=Math.min(100, Math.round((est/400)*100)); document.getElementById("bar").style.width=barW+"%";
-}).catch(e=>{
- document.getElementById("ledger").innerHTML=`<tr><td colspan="6" class="p-3 text-zinc-500">ledger.csv blocked by file:// CORS — open via file:// still shows 12 videos. Run clip.py learn for $ check.</td></tr>`;
-});
-</script>
-</body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>neodev clipping — review v2</title>
+    <script src="clips.js"></script>
+    <style>
+      * {
+        font-family:
+          Inter,
+          system-ui,
+          Segoe UI,
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        box-sizing: border-box;
+      }
+      body {
+        background: #0a0a0a;
+        color: #eaeaea;
+        margin: 0;
+        display: flex;
+        min-height: 100vh;
+      }
+      aside {
+        width: 240px;
+        background: #0f0f0f;
+        border-right: 1px solid #1e1e1e;
+        padding: 18px;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        overflow: auto;
+      }
+      main {
+        flex: 1;
+        margin-left: 240px;
+        padding: 20px 24px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .kpi {
+        background: #141414;
+        border: 1px solid #222;
+        border-radius: 12px;
+        padding: 10px;
+      }
+      .kpi .n {
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        background: #1a1a1a;
+        border: 1px solid #222;
+        color: #ddd;
+        border-radius: 8px;
+        padding: 9px;
+        margin-top: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .btn:hover {
+        background: #222;
+      }
+      .btn.go {
+        background: #1d7a3a;
+        border-color: #1d7a3a;
+        color: #fff;
+        font-weight: 600;
+      }
+      #grid {
+        display: grid;
+        gap: 16px;
+        margin-top: 20px;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      }
+      .card {
+        background: #141414;
+        border: 1px solid #222;
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .card.sel {
+        outline: 2px solid #1d7a3a;
+      }
+      .card video {
+        width: 100%;
+        aspect-ratio: 9/16;
+        background: #000;
+        object-fit: cover;
+      }
+      .card .body {
+        padding: 10px 12px;
+        border-top: 1px solid #222;
+      }
+      .card .row {
+        display: flex;
+        gap: 8px;
+        padding: 10px 12px;
+        border-top: 1px solid #1e1e1e;
+        background: #0f0f0f;
+      }
+      .card button {
+        flex: 1;
+        border-radius: 8px;
+        padding: 9px;
+        font-size: 14px;
+        cursor: pointer;
+        border: 1px solid #2a2a2a;
+        background: #1a1a1a;
+        color: #ddd;
+      }
+      .card button.ap {
+        background: #1d7a3a;
+        border-color: #1d7a3a;
+        color: #fff;
+        font-weight: 600;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #222;
+        color: #999;
+        border: 1px solid #333;
+        white-space: nowrap;
+      }
+      .badge.a {
+        background: #1d7a3a;
+        color: #fff;
+        border-color: #1d7a3a;
+      }
+      .badge.r {
+        background: #7a1d1d;
+        color: #fff;
+        border-color: #7a1d1d;
+      }
+      #compare {
+        margin-top: 24px;
+        background: #141414;
+        border: 1px solid #222;
+        border-radius: 12px;
+        padding: 16px;
+      }
+      #compare .vs {
+        display: flex;
+        gap: 12px;
+      }
+      #compare video {
+        width: 50%;
+        aspect-ratio: 9/16;
+        background: #000;
+        border-radius: 10px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      h3 {
+        margin: 0 0 8px;
+      }
+      .mut {
+        color: #888;
+        font-size: 13px;
+      }
+      code {
+        background: #1c1c1c;
+        padding: 1px 6px;
+        border-radius: 6px;
+        font-size: 12px;
+      }
+      @media (max-width: 900px) {
+        aside {
+          display: none;
+        }
+        main {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <div style="font-weight: 700">neodev clipping</div>
+      <div class="mut">review v2 • file:// ready • no CDN</div>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="mut">Pending</div>
+          <div class="n" id="k-pending">0</div>
+        </div>
+        <div class="kpi">
+          <div class="mut">Approved</div>
+          <div class="n" id="k-approved" style="color: #b6f0b6">0</div>
+        </div>
+        <div class="kpi">
+          <div class="mut">Rejected</div>
+          <div class="n" id="k-rejected">0</div>
+        </div>
+        <div class="kpi">
+          <div class="mut">Total</div>
+          <div class="n" id="k-total">0</div>
+        </div>
+      </div>
+      <button class="btn go" onclick="exportPack()">
+        ⬇ Export approved (.txt)
+      </button>
+      <button class="btn" onclick="compareSel()">Compare 2 selected</button>
+      <button class="btn" onclick="clearVotes()">Clear votes</button>
+      <div class="mut" style="margin-top: 12px">
+        Votes save in this browser (localStorage). 12 clips • 4 campaigns •
+        TikTok+IG+YT files in <code>ready_to_post/</code>. Earnings: run
+        <code>python clip.py learn</code> (ledger.csv can't load on file://).
+      </div>
+    </aside>
+    <main>
+      <h1>Pending Review — <span id="h-count">0</span> clips</h1>
+      <p class="mut">
+        Click a poster to preview. ✅ / ❌ per card. Tick Compare on 2 cards,
+        then “Compare 2 selected”. Post at 9AM / 1PM / 6PM ET, submit link to
+        Whop within 30 min.
+      </p>
+      <div id="grid"></div>
+      <div id="compare" style="display: none">
+        <h3>Side-by-side compare</h3>
+        <div class="vs">
+          <video id="v1" controls preload="none"></video
+          ><video id="v2" controls preload="none"></video>
+        </div>
+        <div style="margin-top: 10px; display: flex; gap: 8px">
+          <button
+            class="btn"
+            style="width: auto; padding: 9px 18px"
+            onclick="syncPlay()"
+          >
+            Sync play/pause</button
+          ><button
+            class="btn"
+            style="width: auto; padding: 9px 18px"
+            onclick="document.getElementById('compare').style.display = 'none'"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </main>
+    <script>
+      var CLIPS = window.CLIPS || [];
+      var votes = {};
+      try {
+        votes = JSON.parse(localStorage.getItem("nc_votes") || "{}");
+      } catch (e) {
+        votes = {};
+      }
+      var selected = [];
+      function save() {
+        localStorage.setItem("nc_votes", JSON.stringify(votes));
+        kpi();
+      }
+      function kpi() {
+        var a = 0,
+          r = 0;
+        for (var k in votes) {
+          if (votes[k] === "a") a++;
+          else if (votes[k] === "r") r++;
+        }
+        document.getElementById("k-approved").textContent = a;
+        document.getElementById("k-rejected").textContent = r;
+        document.getElementById("k-pending").textContent = CLIPS.length - a - r;
+        document.getElementById("k-total").textContent = CLIPS.length;
+        document.getElementById("h-count").textContent = CLIPS.length;
+      }
+      function key(c) {
+        return c.slug + "_" + c.mid;
+      }
+      function thumb(c) {
+        return (
+          "../ready_to_post/approved/.thumbs/" + c.slug + "_" + c.mid + ".jpg"
+        );
+      }
+      function render() {
+        var g = document.getElementById("grid");
+        g.innerHTML = "";
+        CLIPS.forEach(function (c) {
+          var id = key(c),
+            v = votes[id] || "";
+          var badge =
+            v === ""
+              ? '<span class="badge">Pending</span>'
+              : v === "a"
+                ? '<span class="badge a">Approved</span>'
+                : '<span class="badge r">Rejected</span>';
+          var el = document.createElement("div");
+          el.className = "card" + (selected.indexOf(id) >= 0 ? " sel" : "");
+          el.dataset.id = id;
+          el.innerHTML =
+            '<video src="../' +
+            c.video +
+            '" poster="' +
+            thumb(c) +
+            '" controls preload="none"></video>' +
+            '<div class="body"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><b style="font-size:14px">' +
+            c.slug +
+            " " +
+            c.mid +
+            "</b>" +
+            badge +
+            "</div>" +
+            '<div class="mut" style="margin-top:4px">' +
+            c.duration.toFixed(1) +
+            "s • " +
+            c.html_title +
+            "</div></div>" +
+            '<div class="row"><button class="ap" data-v="a">✅ Approve</button><button data-v="r">❌ Reject</button><button data-v="s">Compare</button></div>';
+          el.querySelectorAll("button").forEach(function (b) {
+            b.onclick = function () {
+              var m = b.getAttribute("data-v");
+              if (m === "s") {
+                var i = selected.indexOf(id);
+                if (i >= 0) selected.splice(i, 1);
+                else {
+                  if (selected.length >= 2) selected.shift();
+                  selected.push(id);
+                }
+                render();
+                return;
+              }
+              votes[id] = m;
+              save();
+              render();
+            };
+          });
+          g.appendChild(el);
+        });
+        kpi();
+      }
+      function clearVotes() {
+        if (confirm("Clear all votes?")) {
+          votes = {};
+          selected = [];
+          save();
+          render();
+        }
+      }
+      function compareSel() {
+        if (selected.length !== 2) {
+          alert("Tick Compare on 2 cards first.");
+          return;
+        }
+        function find(id) {
+          for (var i = 0; i < CLIPS.length; i++) {
+            if (key(CLIPS[i]) === id) return CLIPS[i];
+          }
+        }
+        var a = find(selected[0]),
+          b = find(selected[1]);
+        document.getElementById("v1").src = "../" + a.video;
+        document.getElementById("v2").src = "../" + b.video;
+        document.getElementById("compare").style.display = "block";
+        window.scrollTo({
+          top: document.getElementById("compare").offsetTop,
+          behavior: "smooth",
+        });
+      }
+      function syncPlay() {
+        var v1 = document.getElementById("v1"),
+          v2 = document.getElementById("v2");
+        if (v1.paused) {
+          v1.play();
+          v2.play();
+        } else {
+          v1.pause();
+          v2.pause();
+        }
+        v2.currentTime = v1.currentTime;
+      }
+      var TAGS = {
+        tiktok: ["#finance", "#moneytok", "#investing"],
+        instagram: ["#finance", "#business", "#money"],
+        youtube: ["#finance", "#business", "#investing"],
+      };
+      function exportPack() {
+        var ap = CLIPS.filter(function (c) {
+          return votes[key(c)] === "a";
+        });
+        if (!ap.length) {
+          alert("Approve at least 1 clip first.");
+          return;
+        }
+        var out =
+          "neodev clipping — post pack (" +
+          ap.length +
+          " approved)\nPost at 9AM / 1PM / 6PM ET. Submit each link to Whop within 30 min.\n\n";
+        ap.forEach(function (c) {
+          out +=
+            "=== " +
+            c.slug +
+            " " +
+            c.mid +
+            " (" +
+            c.duration.toFixed(1) +
+            "s) ===\nTitle: " +
+            c.html_title +
+            "\nFiles:\n  tiktok:    " +
+            c.tiktok +
+            "\n  instagram: " +
+            c.instagram +
+            "\n  youtube:   " +
+            c.youtube +
+            "\n";
+          ["tiktok", "instagram", "youtube"].forEach(function (p) {
+            out +=
+              "[" + p + "] " + c.html_title + " " + TAGS[p].join(" ") + "\n";
+          });
+          out += "\n";
+        });
+        var blob = new Blob([out], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "post-pack.txt";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 500);
+      }
+      render();
+    </script>
+  </body>
+</html>

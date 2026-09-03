@@ -352,6 +352,12 @@ def cmd_render(args):
         if dur > 92:
             dur = 92
 
+        # ponytail: fixed 9:16 slice anchor per source layout (vision-checked):
+        # Khan blackboard writing lives in LEFT third, hosts/presenters CENTER.
+        _anchor = {"finance-compound": "left", "mortgage-rates": "left"}.get(
+            slug, "center"
+        )
+        crop_v = "crop=ih*9/16:ih:0:0" if _anchor == "left" else "crop=ih*9/16:ih"
         # ---------- PHASE A — ffmpeg: trim + 9:16 crop + loudnorm + whoosh mixing ----------
         ae_root = ROOT / "render-room"
         ae_root.mkdir(exist_ok=True)
@@ -365,16 +371,50 @@ def cmd_render(args):
         )
         cmd = (
             f'"{FFMPEG}" -y -hwaccel cuda -ss {m["start"]} -t {dur} -i "{rel_src}" '
-            f'-filter_complex "[0:v]crop=ih*9/16:ih,scale=1080:1920:flags=lanczos[v];{audio_filter}" '
-            f'-map [v] -map [a] -c:v h264_nvenc -preset p4 -cq 23 -c:a aac -b:a 160k "{base_mp4}"'
+            f'-filter_complex "[0:v]{crop_v},scale=1080:1920:flags=lanczos,setsar=1[v];{audio_filter}" '
+            f'-map [v] -map [a] -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 "{base_mp4}"'
         )
         r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
         if r.returncode != 0 or not base_mp4.exists():
             print(f"[FFMPEG] failed {mid}: {r.stderr[-400:]}")
             okay = False
             continue
-        # verify base (must be >200KB and exactly dur±0.3s)
-        if base_mp4.stat().st_size < 200 * 1024:
+        # verify base duration matches moment (±0.5s) — fallback to output-seek if drift
+        try:
+            pr = subprocess.run(
+                [
+                    str(FFPROBE),
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "format=duration",
+                    "-of",
+                    "default=noprint_wrappers=1:nokey=1",
+                    str(base_mp4),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            got = float((pr.stdout or "0").strip())
+            if abs(got - dur) > 0.5:
+                print(
+                    f"[FFMPEG] {mid} drift {got:.2f}s vs {dur:.2f}s — retry output-seek"
+                )
+                cmd2 = (
+                    f'"{FFMPEG}" -y -hwaccel cuda -i "{rel_src}" -ss {m["start"]} -t {dur} '
+                    f'-filter_complex "[0:v]{crop_v},scale=1080:1920:flags=lanczos,setsar=1[v];{audio_filter}" '
+                    f'-map [v] -map [a] -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 "{base_mp4}"'
+                )
+                r2 = subprocess.run(cmd2, shell=True, capture_output=True, text=True)
+                if r2.returncode != 0 or not base_mp4.exists():
+                    print(f"[FFMPEG] retry failed {mid}: {r2.stderr[-400:]}")
+                    okay = False
+                    continue
+        except Exception as e:
+            print(f"[FFMPEG] probe skip {mid}: {e}")
+        # verify base (must be >100KB; static blackboard encodes tiny — 200KB rejects valid shorts)
+        if base_mp4.stat().st_size < 100 * 1024:
             print(f"[FFMPEG] too small {mid}")
             okay = False
             continue
@@ -409,12 +449,71 @@ def cmd_render(args):
             if broll_path and Path(broll_path).exists()
             else None,
         )
-        # HyperFrames needs composition assets under its project root. Use symlinks or settle on inner paths:
-        # Keep the base clip inside render-room/assets/clip.mp4
+        # HyperFrames needs composition assets under its project root.
+        # Keep the base clip inside render-room/assets/clip.mp4 (before render).
         shutil.copy(base_mp4, ae_root / "assets" / "clip.mp4")
 
-        ok = run_hyperframes(slug, mid, final_mp4)
+        hf_mp4 = render_tmp / f"{slug}_{mid}_hf.mp4"
+        ok = run_hyperframes(slug, mid, hf_mp4)
         if not ok:
+            okay = False
+            continue
+
+        # ---------- PHASE C — audio mix (voice + music 0.18 + whoosh 0.55/1.8s) + final mux
+        # HyperFrames video is muted by design; voice lives in base_mp4.
+        mixed_mp4 = render_tmp / f"{slug}_{mid}_mixed.mp4"
+        use_music = music_path and Path(music_path).exists()
+        use_whoosh = whoosh_path and Path(whoosh_path).exists()
+        if use_music or use_whoosh:
+            ins = f'-i "{base_mp4}"'
+            if use_music:
+                ins += f' -i "{music_path}"'
+            if use_whoosh:
+                ins += f' -i "{whoosh_path}"'
+            if use_music and use_whoosh:
+                fc = (
+                    f"[0:a]apad=whole_dur={dur},atrim=duration={dur}[b0];"
+                    "[1:a]volume=0.18[mus];[2:a]volume=0.55,atrim=duration=1.8,"
+                    "afade=t=out:st=1.5:d=0.3[who];[b0][mus]amix=inputs=2:duration=first:"
+                    "dropout_transition=0[mix1];[mix1][who]amix=inputs=2:duration=first:"
+                    "dropout_transition=0[out]"
+                )
+            elif use_music:
+                fc = (
+                    f"[0:a]apad=whole_dur={dur},atrim=duration={dur}[b0];"
+                    "[1:a]volume=0.18[mus];[b0][mus]amix=inputs=2:duration=first:"
+                    "dropout_transition=0[out]"
+                )
+            else:
+                fc = (
+                    f"[0:a]apad=whole_dur={dur},atrim=duration={dur}[b0];"
+                    "[1:a]volume=0.55,atrim=duration=1.8,"
+                    "afade=t=out:st=1.5:d=0.3[who];[b0][who]amix=inputs=2:duration=first:"
+                    "dropout_transition=0[out]"
+                )
+            rmx = subprocess.run(
+                f'"{FFMPEG}" -y {ins} -filter_complex "{fc}" -map "[out]" '
+                f'-ar 48000 -c:a aac -b:a 192k "{mixed_mp4}"',
+                shell=True,
+                capture_output=True,
+                text=True,
+            )
+            if rmx.returncode != 0 or not mixed_mp4.exists():
+                print(
+                    f"[AUDIO] mix failed {mid}, using base audio: {rmx.stderr[-300:]}"
+                )
+                mixed_mp4 = base_mp4
+        else:
+            mixed_mp4 = base_mp4
+        rm = subprocess.run(
+            f'"{FFMPEG}" -y -i "{hf_mp4}" -i "{mixed_mp4}" -map 0:v -map 1:a '
+            f'-c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest "{final_mp4}"',
+            shell=True,
+            capture_output=True,
+            text=True,
+        )
+        if rm.returncode != 0 or not final_mp4.exists():
+            print(f"[MUX] failed {mid}: {rm.stderr[-300:]}")
             okay = False
             continue
 
@@ -437,9 +536,29 @@ def cmd_render(args):
             }
         )
 
-    # write clips.js for dashboard (lazy global, readable via file:// without fetch)
-    (ROOT / "dashboard" / "clips.js").write_text(
-        "window.CLIPS=" + json.dumps(clips_js_entries, indent=2) + ";\n",
+    # write clips.js for dashboard (merge across slugs; reruns replace same slug+mid)
+    _clips_path = ROOT / "dashboard" / "clips.js"
+    _merged = {}
+    if _clips_path.exists():
+        try:
+            _raw = _clips_path.read_text(encoding="utf-8").strip()
+            if _raw.startswith("window.CLIPS="):
+                _raw = _raw[len("window.CLIPS=") :].rstrip().rstrip(";")
+                for _e in json.loads(_raw):
+                    _merged[(_e.get("slug"), _e.get("mid"))] = _e
+        except Exception as e:
+            print(f"[clips.js] re-read skip: {e}")
+    for _e in clips_js_entries:
+        _merged[(_e.get("slug"), _e.get("mid"))] = _e
+    _clips_path.write_text(
+        "window.CLIPS="
+        + json.dumps(
+            sorted(
+                _merged.values(), key=lambda e: (e.get("slug", ""), e.get("mid", ""))
+            ),
+            indent=2,
+        )
+        + ";\n",
         encoding="utf-8",
     )
     print(f"done {len(clips_js_entries)} clips -> {out_dir} + ready_to_post/*")

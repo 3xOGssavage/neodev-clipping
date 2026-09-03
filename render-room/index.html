@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=1080,height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family:"InterBold"; src:url("assets/fonts/Inter-Bold.ttf"); font-weight:700; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:InterBold,Inter,sans-serif}
+  #root{position:absolute;inset:0;background:#000;}
+  #vid-wrap{position:absolute;inset:0;z-index:1}
+  #vid-wrap video{width:100%;height:100%;object-fit:cover}
+  #wm{position:absolute;top:180px;right:150px;font-size:26px;color:rgba(255,255,255,.75);z-index:20;font-weight:700}
+  #hook{position:absolute;top:380px;left:60px;right:60px;font-size:84px;font-weight:700;color:#fff;
+      line-height:1.1;text-wrap:balance;z-index:20;text-shadow:0 6px 0 #000,0 0 40px rgba(0,0,0,.9);}
+  #hook b{color:#ffe53d}
+  #capLayer{position:absolute;left:60px;right:60px;top:1250px;text-align:center;z-index:20}
+  .cap{display:inline-block;font-size:84px;font-weight:700;color:#ffe53d;
+       -webkit-text-stroke:4px #000;padding:2px 12px;margin:0 1px;
+       text-shadow:0 4px 0 #000,0 0 20px rgba(0,0,0,.85),0 0 50px rgba(0,0,0,.5);
+       opacity:0;will-change:transform,opacity}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="clip" data-start="0" data-duration="5.000" data-width="1080" data-height="1920">
+  <div id="vid-wrap"><video id="base" data-start="0" data-duration="5.000" data-track-index="0" data-media-start="0" src="assets/clip.mp4" muted playsinline loop></video></div>
+  <div id="wm" class="clip" data-start="0" data-duration="5.000" data-track-index="3">neodev clipping</div>
+  <div id="hook" class="clip" data-start="0" data-duration="2" data-track-index="3">STOP <b>money</b> trick hides here</div>
+  <div id="capLayer"><span class="cap clip" data-start="0.200" data-duration="0.800" data-track-index="2">hello money</span></div>
+</div>
+<script>
+window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
+tl.fromTo("#hook",{y:36,opacity:0},{y:0,opacity:1,duration:0.45,ease:"power2.out"},0);
+tl.to("#hook",{opacity:0,duration:0.22},1.72);
+document.querySelectorAll(".cap").forEach((el)=>{const t=parseFloat(el.getAttribute("data-start"));tl.fromTo(el,{scale:0.8,opacity:0,y:28},{scale:1,opacity:1,y:0,duration:0.22,ease:"back.out(1.7)"},t);});
+tl.set({},{}, 5.000);
+window.__timelines["clip"]=tl;
+</script>
+</body></html>

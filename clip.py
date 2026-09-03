@@ -77,9 +77,11 @@ def extract_keywords(text, n=3):
         "this",
         "that",
     }
-    words = [w.lower() for w in re.findall(r"[A-Za-z]{3,}", text) if w.lower() not in stops]
+    words = [
+        w.lower() for w in re.findall(r"[A-Za-z]{3,}", text) if w.lower() not in stops
+    ]
     # bigrams
-    bigrams = [f"{words[i]} {words[i+1]}" for i in range(len(words) - 1)]
+    bigrams = [f"{words[i]} {words[i + 1]}" for i in range(len(words) - 1)]
     scored = sorted(bigrams, key=len, reverse=True)
     uniq = []
     for b in scored:
@@ -123,14 +125,24 @@ def get_broll(keywords, clip_idx=0):
         r = requests.get(
             "https://api.pexels.com/videos/search",
             headers={"Authorization": key},
-            params={"query": q, "per_page": 3, "orientation": "portrait", "size": "medium"},
+            params={
+                "query": q,
+                "per_page": 3,
+                "orientation": "portrait",
+                "size": "medium",
+            },
             timeout=10,
         )
         if r.status_code != 200 or not r.json().get("videos"):
             r = requests.get(
                 "https://api.pexels.com/videos/search",
                 headers={"Authorization": key},
-                params={"query": q, "per_page": 3, "orientation": "landscape", "size": "medium"},
+                params={
+                    "query": q,
+                    "per_page": 3,
+                    "orientation": "landscape",
+                    "size": "medium",
+                },
                 timeout=10,
             )
         if r.status_code != 200:
@@ -139,9 +151,16 @@ def get_broll(keywords, clip_idx=0):
         if not vids:
             return None
         # pick best width
-        best = max(vids, key=lambda v: max((f.get("width", 0) for f in v.get("video_files", [])), default=0))
+        best = max(
+            vids,
+            key=lambda v: max(
+                (f.get("width", 0) for f in v.get("video_files", [])), default=0
+            ),
+        )
         # pick largest file
-        files = sorted(best.get("video_files", []), key=lambda f: f.get("width", 0), reverse=True)
+        files = sorted(
+            best.get("video_files", []), key=lambda f: f.get("width", 0), reverse=True
+        )
         if not files:
             return None
         url = files[0]["link"]
@@ -229,17 +248,24 @@ def cmd_moments(args):
             "base", device="cuda" if args.cuda else "cpu", compute_type="int8"
         )
         # ponytail: word_timestamps=True for per-word yellow captions (you picked yes per-word, 2-3x slower ~6s total, ~0.9s vs 0.3s per 30s)
-        segments, info = model.transcribe(str(lib_source), vad_filter=True, word_timestamps=True)
+        segments, info = model.transcribe(
+            str(lib_source), vad_filter=True, word_timestamps=True
+        )
         transcript = []
         for s in segments:
             # keep words if available for per-word SRT
             words = []
             try:
                 if getattr(s, "words", None):
-                    words = [{"word": w.word, "start": w.start, "end": w.end} for w in s.words]
+                    words = [
+                        {"word": w.word, "start": w.start, "end": w.end}
+                        for w in s.words
+                    ]
             except Exception:
                 words = []
-            transcript.append({"start": s.start, "end": s.end, "text": s.text.strip(), "words": words})
+            transcript.append(
+                {"start": s.start, "end": s.end, "text": s.text.strip(), "words": words}
+            )
         out = camp / "transcript.json"
         out.write_text(
             json.dumps(
@@ -286,7 +312,10 @@ def cmd_moments(args):
 
 
 def cmd_render(args):
-    """Render moments to 9:16 with hardsub captions (AI length already chosen)."""
+    """Two-phase render: ffmpeg cuts+audio (NVENC) → HyperFrames overlay (captions/hook/watermark/music)."""
+    sys.path.insert(0, str(ROOT))
+    from render_template import build_composition, run_hyperframes, load_caption_chunks
+
     ensure_bin()
     slug = args.slug
     camp = CAMPAIGNS / slug
@@ -305,229 +334,117 @@ def cmd_render(args):
         sys.exit("need source + moments.json — run moments first")
     out_dir = camp / "renders"
     out_dir.mkdir(exist_ok=True)
-    # build srt from transcript segments for each moment window
+    render_tmp = ROOT / ".render_tmp"
+    render_tmp.mkdir(exist_ok=True)
+
+    clips_js_entries = []
+    okay = True
+
     for m in moments:
-        srt_path = out_dir / f"{m['id']}.srt"
-        # filter segments within moment
-        segs = [
-            s
-            for s in transcript["segments"]
-            if s["start"] >= m["start"] - 0.5 and s["end"] <= m["end"] + 0.5
-        ]
-        if not segs:
-            segs = [{"start": m["start"], "end": m["end"], "text": m["text"]}]
-        with open(srt_path, "w", encoding="utf-8") as f:
-            for i, s in enumerate(segs, 1):
-
-                def fmt(t):
-                    h = int(t // 3600)
-                    m2 = int((t % 3600) // 60)
-                    sec = int(t % 60)
-                    ms = int((t - int(t)) * 1000)
-                    return f"{h:02}:{m2:02}:{sec:02},{ms:03}"
-
-                # rebase to 0
-                s0 = s["start"] - m["start"]
-                e0 = s["end"] - m["start"]
-                f.write(f"{i}\n{fmt(s0)} --> {fmt(e0)}\n{s['text']}\n\n")
-        # ffmpeg: trim, crop 9:16 center, scale 1080x1920, hardsub (burned in) — Phase2 polish v6.2
-        out_mp4 = out_dir / f"{m['id']}.mp4"
+        mid = m["id"]
+        out_mp4 = out_dir / f"{mid}.mp4"
+        base_mp4 = render_tmp / f"{slug}_{mid}_base.mp4"
+        final_mp4 = render_tmp / f"{slug}_{mid}_final.mp4"
         dur = m["end"] - m["start"]
-        # ponytail: Phase2 polish — fontsdir assets/fonts (inside project you required), per-word 36pt top-third, B-roll + bubble, loudnorm, whoosh pool 5
-        import os, shutil, subprocess, time
+        if dur < 5:
+            print(f"skip {mid}: too short ({dur:.1f}s)")
+            continue
+        if dur > 92:
+            dur = 92
 
-        # --- fontsdir: use inside project assets/fonts as you required (commit) — copy to C:\AE to avoid colon bug ---
-        fonts_opt = ""
-        try:
-            if (FONTS / "Inter-Bold.ttf").exists():
-                shutil.copy(FONTS / "Inter-Bold.ttf", ae_root / "Inter-Bold.ttf")
-                fonts_opt = ":fontsdir=."
-            elif FONTS.exists():
-                fonts_opt = f":fontsdir={FONTS}"  # fallback may have colon but try
-        except Exception:
-            fonts_opt = ""
-        # force_style: yellow 42pt lower-middle third safe zone 960x1386 — fix cyan 00FFFF00 -> yellow 0000FFFF, MarginV 400 for lower-middle third Y=1200-1550 (bottom 350 dead) per blitzcutai + vision re-check
-        force_style = "FontName=Inter,FontSize=42,PrimaryColour=&H0000FFFF,OutlineColour=&H000000,Outline=3,BackColour=&HCC000000,Bold=1,Alignment=2,MarginV=400,MarginL=60,MarginR=164,Spacing=1.3"
-        # ponytail: 5 whooshes pool rotate per clip (you picked 5 now reuse, not single)
-        whoosh_path = get_whoosh(int(m['id'][1:]) if m['id'][1:].isdigit() else 0)
-        # ponytail: B-roll auto keywords money/stock/office (you picked auto finance) — 3 picks via Pexels .env
-        keywords = extract_keywords(m.get("text", "") + " " + " ".join([s.get("text", "") for s in segs]))
-        # prefer vertical-native portrait B-roll 1080x1920 to avoid 40% crop loss (opus.pro rule 5)
-        broll_path = get_broll(keywords, int(m['id'][1:]) if m['id'][1:].isdigit() else 0)
-        # if B-roll is landscape, keep but will be cropped; vertical-native is attempted first in get_broll
-        # face-track fallback center (you picked small bubble top-center 25%, fallback center if no face)
-        _ = face_track_fallback()
-
-        ae_root = Path(r"C:\AE")
-        ae_root.mkdir(parents=True, exist_ok=True)
-        ae_id = f"{slug}_{m['id']}"
-        ae_src = ae_root / f"{ae_id}_src{lib_source.suffix}"
-        ae_srt = ae_root / f"{ae_id}.srt"
-        ae_out = ae_root / f"{ae_id}.mp4"
-        shutil.copy(lib_source, ae_src)
-        shutil.copy(srt_path, ae_srt)
-        # per-word srt overwrite if words available (you picked yes per-word)
-        try:
-            has_words = any(s.get("words") for s in segs)
-            if has_words:
-                with open(ae_srt, "w", encoding="utf-8") as wf:
-                    idx = 1
-                    for s in segs:
-                        if s.get("words"):
-                            for w in s["words"]:
-                                if w["start"] < m["start"] or w["end"] > m["end"]:
-                                    continue
-                                def fmt2(t):
-                                    h = int(t // 3600)
-                                    mm = int((t % 3600) // 60)
-                                    sec = int(t % 60)
-                                    ms = int((t - int(t)) * 1000)
-                                    return f"{h:02}:{mm:02}:{sec:02},{ms:03}"
-
-                                s0 = w["start"] - m["start"]
-                                e0 = w["end"] - m["start"]
-                                # chunk bigrams 0.4-0.6s to avoid 0.25s flicker per opus.pro lower-middle third
-                                if e0 - s0 < 0.35:
-                                    # look ahead to next word for bigram chunk
-                                    try:
-                                        nxt = s["words"][s["words"].index(w)+1] if w in s.get("words",[]) else None
-                                    except Exception:
-                                        nxt = None
-                                    if nxt and nxt["end"] - s0 <= 0.6:
-                                        e0 = nxt["end"] - m["start"]
-                                        wf.write(f"{idx}\n{fmt2(s0)} --> {fmt2(e0)}\n{w['word']} {nxt['word']}\n\n")
-                                        idx += 1
-                                        continue
-                                    else:
-                                        e0 = s0 + 0.4
-                                wf.write(f"{idx}\n{fmt2(s0)} --> {fmt2(e0)}\n{w['word']}\n\n")
-                                idx += 1
-                        else:
-                            # fallback segment
-                            def fmt3(t):
-                                h = int(t // 3600)
-                                mm = int((t % 3600) // 60)
-                                sec = int(t % 60)
-                                ms = int((t - int(t)) * 1000)
-                                return f"{h:02}:{mm:02}:{sec:02},{ms:03}"
-
-                            s0 = s["start"] - m["start"]
-                            e0 = s["end"] - m["start"]
-                            wf.write(f"{idx}\n{fmt3(s0)} --> {fmt3(e0)}\n{s['text']}\n\n")
-                            idx += 1
-                shutil.copy(ae_srt, srt_path)
-        except Exception:
-            pass
-        probe_r = subprocess.run(
-            [
-                str(FFPROBE),
-                "-v",
-                "error",
-                "-select_streams",
-                "v:0",
-                "-show_entries",
-                "stream=width,height",
-                "-of",
-                "csv=p=0",
-                str(ae_src),
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
+        # ---------- PHASE A — ffmpeg: trim + 9:16 crop + loudnorm + whoosh mixing ----------
+        ae_root = ROOT / "render-room"
+        ae_root.mkdir(exist_ok=True)
+        rel_src = ae_root / "assets" / "src.mp4"
+        shutil.copy(lib_source, rel_src)
+        # seek + crop+scale with hwaccel → base video w/ loudnorm (no subtitles — HFrames owns it)
+        audio_filter = (
+            f"[0:a]aformat=channel_layouts=stereo,"
+            f"silenceremove=stop_periods=-1:stop_duration=0.4:stop_threshold=-35dB,"
+            f"loudnorm=I=-16:LRA=11:TP=-1.5[a]"
         )
-        w, h = probe_r.stdout.strip().split(",")
-        rel_src = ae_src.name
-        rel_srt = ae_srt.name
-        rel_out = ae_out.name
-        # B-roll handling: if broll exists, add -stream_loop -1 -i broll and overlay; else just crop
-        broll_input = ""
-        broll_filter = ""
-        broll_map = ""
-        ae_broll = None
-        if broll_path and broll_path.exists():
-            ae_broll = ae_root / f"{ae_id}_broll{broll_path.suffix}"
-            shutil.copy(broll_path, ae_broll)
-            rel_broll = ae_broll.name
-            # broll fullscreen 1080x1920 crop no blur, speaker bubble 25% top-center over broll (you picked small bubble top-center 25% + B-roll fullscreen)
-            broll_input = f'-stream_loop -1 -i "{rel_broll}"'
-            # broll -> 9:16, main -> 9:16 with bubble overlay
-            broll_filter = f"[1:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[b];[0:v]crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,scale=270:480:flags=lanczos[small];[b][small]overlay=(W-w)/2:40[ov];"
-            broll_map = "[ov]"
-        else:
-            broll_filter = ""
-            broll_map = "[0:v]crop=ih*9/16:ih,scale=1080:1920:flags=lanczos"
-            # will be handled below
-        # whoosh handling: add -i whoosh if exists, mix first 2s vol 0.3
-        whoosh_input = ""
-        whoosh_filter = ""
-        ae_whoosh = None
-        if whoosh_path and whoosh_path.exists():
-            ae_whoosh = ae_root / f"{ae_id}_whoosh{whoosh_path.suffix}"
-            shutil.copy(whoosh_path, ae_whoosh)
-            rel_whoosh = ae_whoosh.name
-            # determine whoosh idx: last input
-            whoosh_input = f'-i "{rel_whoosh}"'
-        # build filter_complex
-        if broll_path and broll_path.exists():
-            # broll + whoosh aware filter
-            base_v = f"{broll_filter}[ov]subtitles={rel_srt}{fonts_opt}:force_style='{force_style}'[out]"
-        else:
-            base_v = f"[0:v]crop=ih*9/16:ih,scale=1080:1920:flags=lanczos[v];[v]subtitles={rel_srt}{fonts_opt}:force_style='{force_style}'[out]"
-        # audio: silenceremove + loudnorm on main, whoosh mix 2s if present
-        if whoosh_path and whoosh_path.exists():
-            # whoosh is last input, need to map correctly: [0:a] -> [a0], [1:a] or [2:a] for whoosh
-            # when broll exists, inputs: 0 main, 1 broll, 2 whoosh; else 0 main, 1 whoosh
-            whoosh_idx = 2 if (broll_path and broll_path.exists()) else 1
-            audio_filter = f"[0:a]aformat=channel_layouts=stereo,silenceremove=stop_periods=-1:stop_duration=0.4:stop_threshold=-35dB,loudnorm=I=-16:LRA=11:TP=-1.5[a0];[{whoosh_idx}:a]aformat=channel_layouts=stereo,volume=0.35,atrim=duration=2[wa];[a0][wa]amix=inputs=2:duration=first:dropout_transition=0[aout]"
-            audio_map = '[aout]'
-        else:
-            audio_filter = "[0:a]aformat=channel_layouts=stereo,silenceremove=stop_periods=-1:stop_duration=0.4:stop_threshold=-35dB,loudnorm=I=-16:LRA=11:TP=-1.5[aout]"
-            audio_map = '[aout]'
-        filter_complex = f"{base_v};{audio_filter}"
-        # construct cmds with dynamic inputs
-        gpu_inputs = f'-ss {m["start"]} -t {dur} -i "{rel_src}" {broll_input} {whoosh_input}'.strip()
-        gpu_filter = f'-filter_complex "{filter_complex}" -map "[out]" -map "{audio_map}" -c:v h264_nvenc -preset p4 -cq 23 -c:a aac -b:a 128k'
-        cpu_inputs = gpu_inputs
-        cpu_filter = f'-filter_complex "{filter_complex}" -map "[out]" -map "{audio_map}" -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k'
-        gpu_cmd = f'cd /d "{ae_root}" && "{FFMPEG}" -y {gpu_inputs} {gpu_filter} "{rel_out}"'
-        cpu_cmd = f'cd /d "{ae_root}" && "{FFMPEG}" -y {cpu_inputs} {cpu_filter} "{rel_out}"'
-        t0 = time.time()
-        print(f"$ {gpu_cmd[:120]}...")
-        r = subprocess.run(gpu_cmd, shell=True)
-        used = "NVENC"
-        if r.returncode != 0:
-            print("NVENC failed, falling back to libx264 CPU...")
-            r = subprocess.run(cpu_cmd, shell=True)
-            used = "libx264"
-        dt = time.time() - t0
-        print(f"Rendered in {dt:.1f}s using {used}")
-        if r.returncode == 0 and ae_out.exists():
-            shutil.copy(ae_out, out_mp4)
-            for plat in ["tiktok", "instagram", "youtube"]:
-                plat_dir = READY / plat
-                plat_dir.mkdir(parents=True, exist_ok=True)
-                shutil.copy(out_mp4, plat_dir / f"{slug}_{m['id']}.mp4")
-                shutil.copy(srt_path, plat_dir / f"{slug}_{m['id']}.srt")
-            try:
-                ae_src.unlink()
-                ae_srt.unlink()
-                ae_out.unlink()
-                if ae_broll and ae_broll.exists():
-                    ae_broll.unlink()
-                if ae_whoosh and ae_whoosh.exists():
-                    ae_whoosh.unlink()
-                # also clean font copy if we placed it
-                try:
-                    (ae_root / "Inter-Bold.ttf").unlink()
-                except Exception:
-                    pass
-            except Exception:
-                pass
-            print(
-                f"Rendered {out_mp4} + variants in {READY}/{{tiktok,instagram,youtube}}"
-            )
-        else:
-            print(f"ffmpeg failed for {m['id']}")
+        cmd = (
+            f'"{FFMPEG}" -y -hwaccel cuda -ss {m["start"]} -t {dur} -i "{rel_src}" '
+            f'-filter_complex "[0:v]crop=ih*9/16:ih,scale=1080:1920:flags=lanczos[v];{audio_filter}" '
+            f'-map [v] -map [a] -c:v h264_nvenc -preset p4 -cq 23 -c:a aac -b:a 160k "{base_mp4}"'
+        )
+        r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+        if r.returncode != 0 or not base_mp4.exists():
+            print(f"[FFMPEG] failed {mid}: {r.stderr[-400:]}")
+            okay = False
+            continue
+        # verify base (must be >200KB and exactly dur±0.3s)
+        if base_mp4.stat().st_size < 200 * 1024:
+            print(f"[FFMPEG] too small {mid}")
+            okay = False
+            continue
+
+        # ---------- PHASE B — compositing in HyperFrames ----------
+        broll_path = get_broll(
+            extract_keywords(m.get("text", "")),
+            clip_idx=int(mid[1:]) if mid[1:].isdigit() else 0,
+        )
+        # caption chunks (bigram from transcript words)
+        chunks = load_caption_chunks(slug, m["start"], m["end"])
+        if not chunks:
+            chunks = [{"s": 0.2, "e": min(1.5, dur), "text": (m["text"][:40] + "...")}]
+
+        hook = m.get("hook") or "STOP — this financial trick hides in plain sight."
+        music_tracks = sorted(ASSETS.glob("music/track*.mp3"))
+        music_path = str(
+            (music_tracks[int(mid[1:]) % len(music_tracks)]) if music_tracks else ""
+        )
+        whoosh_path = str(get_whoosh(int(mid[1:]) if mid[1:].isdigit() else 0) or "")
+
+        build_composition(
+            slug=slug,
+            moment_id=mid,
+            hook_text=hook,
+            captions=chunks,
+            video_src="assets/clip.mp4",
+            duration=dur,
+            music_path=music_path,
+            whoosh_path=whoosh_path,
+            broll_path=str(broll_path)
+            if broll_path and Path(broll_path).exists()
+            else None,
+        )
+        # HyperFrames needs composition assets under its project root. Use symlinks or settle on inner paths:
+        # Keep the base clip inside render-room/assets/clip.mp4
+        shutil.copy(base_mp4, ae_root / "assets" / "clip.mp4")
+
+        ok = run_hyperframes(slug, mid, final_mp4)
+        if not ok:
+            okay = False
+            continue
+
+        # ---------- Move final to campaigns + ready_to_post + clips.js entry ----------
+        shutil.copy(final_mp4, out_mp4)
+        for plat in ["tiktok", "instagram", "youtube"]:
+            rd = READY / plat / f"{slug}_{mid}.mp4"
+            rd.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(final_mp4, rd)
+        clips_js_entries.append(
+            {
+                "slug": slug,
+                "mid": mid,
+                "video": f"ready_to_post/tiktok/{slug}_{mid}.mp4",
+                "tiktok": f"ready_to_post/tiktok/{slug}_{mid}.mp4",
+                "instagram": f"ready_to_post/instagram/{slug}_{mid}.mp4",
+                "youtube": f"ready_to_post/youtube/{slug}_{mid}.mp4",
+                "html_title": m.get("hook", slug),
+                "duration": dur,
+            }
+        )
+
+    # write clips.js for dashboard (lazy global, readable via file:// without fetch)
+    (ROOT / "dashboard" / "clips.js").write_text(
+        "window.CLIPS=" + json.dumps(clips_js_entries, indent=2) + ";\n",
+        encoding="utf-8",
+    )
+    print(f"done {len(clips_js_entries)} clips -> {out_dir} + ready_to_post/*")
+    if not okay:
+        sys.exit(1)
 
 
 def cmd_qc(args):

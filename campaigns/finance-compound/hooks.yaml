@@ -1,17 +1,15 @@
-# Specific hooks per moment (agent-drafted, user approves in dashboard).
-# Render uses `main`. Export pack uses per-platform variants.
 m1:
-  main: "How $100 becomes $207 while you sleep"
-  tiktok: "How $100 becomes $207 while you sleep?!"
-  instagram: "Compounding: $100 becomes $207"
-  youtube: "Compound interest explained: $100 to $207"
+  main: "Stop doubling money the slow way"
+  tiktok: "Stop doubling money the slow way"
+  instagram: "The slow way to double money"
+  youtube: "Double money faster with compounding"
 m2:
-  main: "Double your money every 7 years"
-  tiktok: "The 72 trick Wall Street uses"
-  instagram: "Rule of 72: doubling made simple"
-  youtube: "Rule of 72: how fast money doubles"
+  main: "How fast does money double?"
+  tiktok: "How fast does YOUR money double?"
+  instagram: "How fast money doubles"
+  youtube: "Rule of 72: doubling speed"
 m3:
-  main: "Banks pray you never learn this math"
-  tiktok: "Banks DON'T want you knowing this"
-  instagram: "The compounding banks count on"
-  youtube: "Compounding approximation that beats banks"
+  main: "Banks pray you never learn this"
+  tiktok: "Banks pray you skip this"
+  instagram: "What banks hope you miss"
+  youtube: "Compounding trick banks use"

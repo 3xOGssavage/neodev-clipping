@@ -4,7 +4,7 @@ Usage: python clip.py new <url> <slug> | moments <slug> | render <slug> | qc <sl
 ponytail: one file, no abstractions, stdlib + pydantic/yaml/requests only. Add deps only after 2-month avg $400.
 """
 
-import argparse, csv, json, shutil, subprocess, sys, zipfile
+import argparse, csv, json, re, shutil, subprocess, sys, zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -182,6 +182,97 @@ def face_track_fallback():
     return None  # center-crop fallback you picked when face not detected
 
 
+_FACE_MODEL = ASSETS / "models" / "blaze_face_short_range.tflite"
+_face_detector = None
+
+
+def _get_face_detector():
+    """Lazy BlazeFace (vendored model, offline). None if unavailable."""
+    global _face_detector
+    if _face_detector is False:
+        return None
+    if _face_detector is not None:
+        return _face_detector
+    try:
+        import mediapipe as mp
+        from mediapipe.tasks import python
+        from mediapipe.tasks.python import vision
+
+        base = python.BaseOptions(model_asset_path=str(_FACE_MODEL))
+        opts = vision.FaceDetectorOptions(
+            base_options=base, min_detection_confidence=0.25
+        )
+        _face_detector = vision.FaceDetector.create_from_options(opts)
+    except Exception as e:
+        print(f"[face] detector unavailable: {e}")
+        _face_detector = False
+        return None
+    return _face_detector
+
+
+def face_anchor_for_moment(src, t_mid, timeout=60):
+    """Largest-face center-x as 0..1 fraction (3 probes), else None.
+
+    One static anchor per moment — never chases (ClipSpeed: hold position).
+    Frames via ffmpeg rawvideo (no cv2 needed); numpy only.
+    """
+    import numpy as np
+
+    det = _get_face_detector()
+    if det is None:
+        return None
+    best = None  # (area, cx)
+    for dt in (-2.0, 0.0, 2.0):
+        t = max(float(t_mid) + dt, 0.0)
+        try:
+            pr = subprocess.run(
+                [
+                    str(FFMPEG),
+                    "-y",
+                    "-v",
+                    "error",
+                    "-ss",
+                    str(t),
+                    "-i",
+                    str(src),
+                    "-frames:v",
+                    "1",
+                    "-vf",
+                    "scale=512:-2",
+                    "-f",
+                    "rawvideo",
+                    "-pix_fmt",
+                    "rgb24",
+                    "-",
+                ],
+                capture_output=True,
+                timeout=timeout,
+            )
+            if not pr.stdout:
+                continue
+            import mediapipe as mp
+
+            n = len(pr.stdout) // 3
+            w = 512
+            h = n // w
+            if h <= 0:
+                continue
+            rgb = np.frombuffer(pr.stdout[: w * h * 3], dtype=np.uint8).reshape(h, w, 3)
+            img = mp.Image(
+                image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb)
+            )
+            res = det.detect(img)
+            for d in res.detections or []:
+                bb = d.bounding_box
+                area = max(bb.width, 0) * max(bb.height, 0)
+                cx = (bb.origin_x + bb.width / 2) / w
+                if best is None or area > best[0]:
+                    best = (area, min(max(cx, 0.0), 1.0))
+        except Exception:
+            continue
+    return best[1] if best else None
+
+
 def _log_asset(kind, query, url, path):
     """Dispute-proof log: every downloaded asset's source URL (Content ID claims)."""
     try:
@@ -196,11 +287,64 @@ def _log_asset(kind, query, url, path):
         pass
 
 
-def _derive_visual(slug, mid, dur, style, anchor, crop_fg, master, visual, m):
+# Blackboard sources drown in dead black space — blur-fill keeps all ink.
+SOURCE_BG = {
+    "finance-compound": "blurfill",
+    "mortgage-rates": "blurfill",
+}
+
+
+def _crop_expr(master, anchor, lib_source, t_mid):
+    """9:16 crop expr for a full-frame master. Face x wins, else anchor.
+
+    Returns (expr, note). No-face / blackboard -> anchor (left x=0 exact).
+    """
+    W, H = 1920, 1080
+    try:
+        pr = subprocess.run(
+            [
+                str(FFPROBE),
+                "-v",
+                "error",
+                "-show_entries",
+                "stream=width,height",
+                "-of",
+                "csv=p=0",
+                str(master),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        dims = (pr.stdout or "").strip().splitlines()
+        if dims:
+            W, H = [int(x) for x in dims[0].split(",")[:2]]
+    except Exception:
+        pass
+    cw = max(H * 9 // 16, 2)
+    if anchor == "left":
+        return f"crop={cw}:{H}:0:0", "anchor-left"
+    fx = None
+    try:
+        fx = face_anchor_for_moment(lib_source, t_mid)
+    except Exception as e:
+        print(f"[face] skip: {e}")
+    if fx is None:
+        x = (W - cw) // 2
+        return f"crop={cw}:{H}:{x}:0", "anchor-center"
+    x = int(min(max(fx * W - cw / 2, 0), W - cw))
+    return f"crop={cw}:{H}:{x}:0", f"face@{fx:.2f}"
+
+
+def _derive_visual(slug, mid, dur, style, anchor, master, visual, m, lib_source):
     """Style visual from full-frame master (cached). Returns True/False."""
     bg = style.get("bg", "native")
+    if bg == "native" and slug in SOURCE_BG:
+        bg = SOURCE_BG[slug]
     if visual.exists() and visual.stat().st_size > 100 * 1024:
         return True
+    crop_fg, note = _crop_expr(master, anchor, lib_source, m["start"] + dur / 2)
+    print(f"[visual] {mid} {bg} ({note})")
     if bg == "native":
         fc = f"[0:v]{crop_fg},scale=1080:1920:flags=lanczos,setsar=1[v]"
         cmd = (
@@ -453,12 +597,12 @@ def cmd_render(args):
         # ponytail: fixed 9:16 slice anchor per source layout (vision-checked):
         # Khan blackboard writing lives in LEFT third, hosts/presenters CENTER.
         # Style crop: auto -> this map; explicit left|center in preset wins.
+        # Face detection (largest face) overrides both inside _derive_visual.
         _anchor = {"finance-compound": "left", "mortgage-rates": "left"}.get(
             slug, "center"
         )
         if style.get("crop", "auto") in ("left", "center"):
             _anchor = style["crop"]
-        crop_fg = "crop=ih*9/16:ih:0:0" if _anchor == "left" else "crop=ih*9/16:ih"
         # ---------- PHASE A — ffmpeg: full-frame MASTER (no crop) + style visual
         # Master keeps the whole frame so blurfill/broll styles never lose data.
         ae_root = ROOT / "render-room"
@@ -466,7 +610,11 @@ def cmd_render(args):
         rel_src = ae_root / "assets" / "src.mp4"
         shutil.copy(lib_source, rel_src)
         master_mp4 = render_tmp / f"{slug}_{mid}_master.mp4"
-        visual_mp4 = render_tmp / f"{slug}_{mid}_{_style_name}_visual.mp4"
+        _eff_bg = style.get("bg", "native")
+        if _eff_bg == "native" and slug in SOURCE_BG:
+            _eff_bg = SOURCE_BG[slug]
+        _bg_tag = re.sub(r"[^a-z0-9]+", "", _eff_bg.lower())
+        visual_mp4 = render_tmp / f"{slug}_{mid}_{_style_name}_{_bg_tag}_visual.mp4"
         base_mp4 = visual_mp4  # downstream (mix/mux/gates) uses the visual
         # seek + full-frame trim with hwaccel → master w/ loudnorm voice (HFrames owns captions)
         audio_filter = (
@@ -520,7 +668,7 @@ def cmd_render(args):
             print(f"[FFMPEG] probe skip {mid}: {e}")
         # ---------- PHASE A2 — style visual derivation (cached per slug_mid_style)
         if not _derive_visual(
-            slug, mid, dur, style, _anchor, crop_fg, master_mp4, visual_mp4, m
+            slug, mid, dur, style, _anchor, master_mp4, visual_mp4, m, lib_source
         ):
             okay = False
             continue
@@ -603,6 +751,10 @@ def cmd_render(args):
             else ""
         )
 
+        # effective bg (blur-fill map) must reach the template for the dim layer
+        if style.get("bg", "native") == "native" and slug in SOURCE_BG:
+            style = dict(style)
+            style["bg"] = SOURCE_BG[slug]
         build_composition(
             slug=slug,
             moment_id=mid,

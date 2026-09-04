@@ -192,6 +192,41 @@ def _captions_html_words(groups, duration: float):
     return "\n".join(parts)
 
 
+def _apply_delay(captions, delay, duration):
+    """Shift caption units so none shows before the title fades.
+
+    Word groups keep inner timing (clip words < delay); chunks get
+    s/e clamped. Units fully inside the title window are dropped —
+    unless that empties the clip, in which case the first unit moves
+    just past the title (never a captionless video).
+    """
+    if delay <= 0:
+        return captions
+    kept = []
+    for c in captions:
+        try:
+            s, e = float(c.get("s", 0)), float(c.get("e", 0))
+        except Exception:
+            continue
+        if e <= delay:
+            continue
+        c = dict(c)
+        c["s"] = max(s, delay)
+        if "words" in c and isinstance(c["words"], list):
+            c["words"] = [
+                dict(w, s=max(float(w.get("s", 0)), delay)) for w in c["words"]
+            ]
+        kept.append(c)
+    if not kept and captions:
+        c = dict(captions[0])
+        c["s"] = min(delay, max(duration - 0.6, 0))
+        c["e"] = min(float(captions[0].get("e", delay + 0.6)), duration)
+        if "words" in c and isinstance(c["words"], list):
+            c["words"] = [dict(w) for w in c["words"]]
+        kept = [c]
+    return kept
+
+
 def _captions_html(captions, duration: float) -> str:
     parts = []
     for c in captions:
@@ -244,9 +279,11 @@ def build_composition(
     hk = st["hook"]
     mode = cap.get("mode", "chunk")
     dur = float(duration)
-    hook_dur = min(float(hk.get("duration_sec", 2.0)), dur)
-    kw_color = cap.get("highlight", "#ffe53d")
+    # Title plays solo 0-1.5s (user-approved); captions begin as it fades.
+    hook_dur = min(float(hk.get("duration_sec", 2.0)), 1.5, dur)
+    kw_color = cap.get("highlight", "#FFD93D")
     hook_html = _highlight_hook(hook_text or "", kw_color)
+    captions = _apply_delay(captions or [], hook_dur, dur)
     if (
         mode == "word"
         and captions
@@ -286,6 +323,14 @@ def build_composition(
         else "InterBold,Inter,sans-serif"
     )
     upcase = "text-transform:uppercase;" if cap.get("caps", True) else ""
+    # dim layer over blurred bg so white text survives bright footage
+    _blur = st.get("bg") == "blurfill"
+    dim_div = '<div id="dim"></div>' if _blur else ""
+    dim_css = (
+        "#dim{{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2}}"
+        if _blur
+        else ""
+    )
     page = f"""<!doctype html>
 <html>
 <head>
@@ -299,8 +344,7 @@ def build_composition(
   html,body{{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:{fontfam}}}
   #root{{position:absolute;inset:0;background:#000;}}
   #vid-wrap{{position:absolute;inset:0;z-index:1}}
-  #vid-wrap video{{width:100%;height:100%;object-fit:cover}}
-  #wm{{position:absolute;top:180px;right:150px;font-size:26px;color:rgba(255,255,255,.75);z-index:20;font-weight:700;font-family:InterBold,Inter,sans-serif}}
+  #vid-wrap video{{width:100%;height:100%;object-fit:cover}}{dim_css}
   #hook{{position:absolute;top:{htop}px;left:{hside}px;right:{hside}px;font-size:{hfs}px;font-weight:700;color:#fff;
       line-height:1.1;text-wrap:balance;z-index:20;text-shadow:0 6px 0 #000,0 0 40px rgba(0,0,0,.9);}}
   #hook b{{color:{kw_color}}}
@@ -318,8 +362,7 @@ def build_composition(
 </head>
 <body>
 <div id="root" data-composition-id="clip" data-start="0" data-duration="{dur:.3f}" data-width="1080" data-height="1920">
-  <div id="vid-wrap"><video id="base" data-start="0" data-duration="{dur:.3f}" data-track-index="0" data-media-start="0" src="{vsrc}" muted playsinline loop></video></div>
-  <div id="wm" class="clip" data-start="0" data-duration="{dur:.3f}" data-track-index="3">neodev clipping</div>
+  <div id="vid-wrap"><video id="base" data-start="0" data-duration="{dur:.3f}" data-track-index="0" data-media-start="0" src="{vsrc}" muted playsinline loop></video></div>{dim_div}
   <div id="hook" class="clip" data-start="0" data-duration="{hook_dur:.3f}" data-track-index="3">{hook_html}</div>
   <div id="capLayer">{caps_html}</div>
 </div>

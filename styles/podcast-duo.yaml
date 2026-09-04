@@ -7,7 +7,7 @@ captions:
     font_size: 84,
     color: "#ffffff",
     highlight: "#FFD93D",
-    stroke: 5,
+    stroke: 6,
     top_px: 1000,
     caps: true,
   }

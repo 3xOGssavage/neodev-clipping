@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>neodev clipping — review v2</title>
+    <title>neodev clipping — review v3</title>
     <script src="clips.js"></script>
     <style>
       * {
@@ -367,7 +367,11 @@
             "</div>" +
             '<div class="mut" style="margin-top:2px">' +
             c.duration.toFixed(1) +
-            "s</div></div>" +
+            "s" +
+            (c.slug === "mortgage-rates" && c.mid === "m3"
+              ? ' <span style="color:#ff9c9c">⚠️ 5.8s — under 15s brief min</span>'
+              : "") +
+            "</div></div>" +
             '<div class="row"><button class="ap" data-v="a">✅ Approve</button><button data-v="r">❌ Reject</button><button data-v="s">Compare</button></div>';
           el.querySelectorAll("button").forEach(function (b) {
             b.onclick = function () {

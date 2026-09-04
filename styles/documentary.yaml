@@ -1,0 +1,17 @@
+name: documentary
+description: "Cinematic explainers. Small lower-third captions, slow drift, soft bed."
+captions:
+  {
+    mode: chunk,
+    font_size: 68,
+    color: "#ffffff",
+    highlight: "#ffffff",
+    stroke: 3,
+    top_px: 1400,
+  }
+hook: { font_size: 64, top_px: 300, side_px: 70, duration_sec: 2.5 }
+bg: native
+crop: auto
+motion: zoom
+audio: { music: true, music_vol: 0.15, whoosh: false, whoosh_vol: 0.55 }
+open_offset_sec: { tiktok: 0, instagram: 0.4, youtube: 0.8 }

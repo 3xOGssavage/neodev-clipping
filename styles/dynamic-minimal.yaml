@@ -1,0 +1,17 @@
+name: dynamic-minimal
+description: "2026 meta. Plain bold white word chunks, thin stroke, calm premium feel."
+captions:
+  {
+    mode: chunk,
+    font_size: 76,
+    color: "#ffffff",
+    highlight: "#ffffff",
+    stroke: 3,
+    top_px: 1300,
+  }
+hook: { font_size: 72, top_px: 400, side_px: 70, duration_sec: 2.0 }
+bg: native
+crop: auto
+motion: none
+audio: { music: false, music_vol: 0.18, whoosh: true, whoosh_vol: 0.55 }
+open_offset_sec: { tiktok: 0, instagram: 0.4, youtube: 0.8 }

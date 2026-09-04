@@ -25,7 +25,7 @@
 <div id="root" data-composition-id="clip" data-start="0" data-duration="9.340" data-width="1080" data-height="1920">
   <div id="vid-wrap"><video id="base" data-start="0" data-duration="9.340" data-track-index="0" data-media-start="0" src="assets/clip.mp4" muted playsinline loop></video></div>
   <div id="wm" class="clip" data-start="0" data-duration="9.340" data-track-index="3">neodev clipping</div>
-  <div id="hook" class="clip" data-start="0" data-duration="2" data-track-index="3">STOP — this <b>financial</b> trick hides in plain sight.</div>
+  <div id="hook" class="clip" data-start="0" data-duration="2.000" data-track-index="3">The <b>trick</b> banks use on YOU</div>
   <div id="capLayer"><span class="cap clip" data-start="0.000" data-duration="0.440" data-track-index="2">It is</span>
 <span class="cap clip" data-start="0.440" data-duration="0.480" data-track-index="2">easier to</span>
 <span class="cap clip" data-start="0.920" data-duration="0.360" data-track-index="2">think of</span>
@@ -47,7 +47,7 @@
 <script>
 window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
 tl.fromTo("#hook",{y:36,opacity:0},{y:0,opacity:1,duration:0.45,ease:"power2.out"},0);
-tl.to("#hook",{opacity:0,duration:0.22},1.72);
+tl.to("#hook",{opacity:0,duration:0.22},1.720);
 document.querySelectorAll(".cap").forEach((el)=>{const t=parseFloat(el.getAttribute("data-start"));tl.fromTo(el,{scale:0.8,opacity:0,y:28},{scale:1,opacity:1,y:0,duration:0.22,ease:"back.out(1.7)"},t);});
 tl.set({},{}, 9.340);
 window.__timelines["clip"]=tl;

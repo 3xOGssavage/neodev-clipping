@@ -1,0 +1,32 @@
+# Style preset schema (styles/<name>.yaml). All fields optional — missing keys
+# fall back to hormozi-clean defaults in render_template.py.
+#
+# captions.mode: chunk (2-3 words, proven) | word (per-word pop; engine
+#   currently renders chunk and logs a note — karaoke ships with its preset)
+# bg: native (crop slice) | blurfill (ffmpeg-baked blurred full-frame +
+#   sharp foreground, keeps ALL ink) | broll | gameplay (Pexels loop file
+#   as the visual, voice stays)
+# crop: left | center (only for bg: native; campaign map wins if set)
+# motion: none | zoom (slow 1.0 -> 1.06 push on static sources)
+# audio.music/audio.whoosh: bool — voice-only + whoosh is the default
+#   (campaign briefs often require original sound; music is a variant)
+# open_offset_sec: per-platform opening-frame variance applied at copy
+#   (tiktok/instagram/youtube) — same keys, seconds to skip.
+
+name: hormozi-clean
+description: "Default house style. Bold yellow chunk captions, big hook, native crop."
+captions:
+  {
+    mode: chunk,
+    font_size: 84,
+    color: "#ffe53d",
+    highlight: "#ffe53d",
+    stroke: 4,
+    top_px: 1250,
+  }
+hook: { font_size: 84, top_px: 380, side_px: 60, duration_sec: 2.0 }
+bg: native
+crop: auto
+motion: none
+audio: { music: false, music_vol: 0.18, whoosh: true, whoosh_vol: 0.55 }
+open_offset_sec: { tiktok: 0, instagram: 0.4, youtube: 0.8 }

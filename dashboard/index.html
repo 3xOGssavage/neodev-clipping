@@ -222,6 +222,10 @@
         TikTok+IG+YT files in <code>ready_to_post/</code>. Earnings: run
         <code>python clip.py learn</code> (ledger.csv can't load on file://).
       </div>
+      <div class="mut" style="margin-top: 12px">
+        <b>Before posting:</b> ☐ campaign joined? ☐ required tags/sound? ☐ #Ad
+        kept? ☐ no watermark? ☐ screenshots at 24h/72h/7d?
+      </div>
     </aside>
     <main>
       <h1>Pending Review — <span id="h-count">0</span> clips</h1>
@@ -229,6 +233,22 @@
         Click a poster to preview. ✅ / ❌ per card. Tick Compare on 2 cards,
         then “Compare 2 selected”. Post at 9AM / 1PM / 6PM ET, submit link to
         Whop within 30 min.
+      </p>
+      <p class="mut">
+        Style:
+        <select
+          id="style-filter"
+          onchange="render()"
+          style="
+            background: #1a1a1a;
+            color: #ddd;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 6px 10px;
+          "
+        >
+          <option value="">all styles</option>
+        </select>
       </p>
       <div id="grid"></div>
       <div id="compare" style="display: none">
@@ -288,10 +308,33 @@
           "../ready_to_post/approved/.thumbs/" + c.slug + "_" + c.mid + ".jpg"
         );
       }
+      function styleList() {
+        var s = {},
+          out = [];
+        CLIPS.forEach(function (c) {
+          s[c.style || "classic"] = 1;
+        });
+        for (var k in s) out.push(k);
+        return out.sort();
+      }
       function render() {
         var g = document.getElementById("grid");
         g.innerHTML = "";
+        var sf = document.getElementById("style-filter");
+        var cur = sf.value;
+        sf.innerHTML = '<option value="">all styles</option>';
+        styleList().forEach(function (s) {
+          var o = document.createElement("option");
+          o.value = s;
+          o.textContent = s;
+          if (s === cur) o.selected = true;
+          sf.appendChild(o);
+        });
+        var shown = 0;
         CLIPS.forEach(function (c) {
+          var cstyle = c.style || "classic";
+          if (cur && cstyle !== cur) return;
+          shown++;
           var id = key(c),
             v = votes[id] || "";
           var badge =
@@ -300,6 +343,7 @@
               : v === "a"
                 ? '<span class="badge a">Approved</span>'
                 : '<span class="badge r">Rejected</span>';
+          var hookline = c.hook || c.html_title;
           var el = document.createElement("div");
           el.className = "card" + (selected.indexOf(id) >= 0 ? " sel" : "");
           el.dataset.id = id;
@@ -313,14 +357,17 @@
             c.slug +
             " " +
             c.mid +
-            "</b>" +
+            ' <span class="badge">' +
+            cstyle +
+            "</span></b>" +
             badge +
             "</div>" +
-            '<div class="mut" style="margin-top:4px">' +
+            '<div style="margin-top:4px;font-size:14px">🪝 ' +
+            hookline +
+            "</div>" +
+            '<div class="mut" style="margin-top:2px">' +
             c.duration.toFixed(1) +
-            "s • " +
-            c.html_title +
-            "</div></div>" +
+            "s</div></div>" +
             '<div class="row"><button class="ap" data-v="a">✅ Approve</button><button data-v="r">❌ Reject</button><button data-v="s">Compare</button></div>';
           el.querySelectorAll("button").forEach(function (b) {
             b.onclick = function () {
@@ -342,6 +389,7 @@
           });
           g.appendChild(el);
         });
+        document.getElementById("h-count").textContent = shown;
         kpi();
       }
       function clearVotes() {
@@ -400,8 +448,11 @@
         var out =
           "neodev clipping — post pack (" +
           ap.length +
-          " approved)\nPost at 9AM / 1PM / 6PM ET. Submit each link to Whop within 30 min.\n\n";
+          " approved)\nPost at 9AM / 1PM / 6PM ET. Submit each link to Whop within 30 min." +
+          "\nScreenshot analytics at 24h / 72h / 7d (view disputes)." +
+          "\nPaid posts: keep the #Ad line and say it if you're on camera (FTC).\n\n";
         ap.forEach(function (c) {
+          var hv = c.hook_variants || {};
           out +=
             "=== " +
             c.slug +
@@ -409,8 +460,10 @@
             c.mid +
             " (" +
             c.duration.toFixed(1) +
-            "s) ===\nTitle: " +
-            c.html_title +
+            "s, " +
+            (c.style || "classic") +
+            ") ===\nHook: " +
+            (c.hook || c.html_title) +
             "\nFiles:\n  tiktok:    " +
             c.tiktok +
             "\n  instagram: " +
@@ -418,9 +471,14 @@
             "\n  youtube:   " +
             c.youtube +
             "\n";
+          var lines = {
+            tiktok: hv.tiktok || c.hook || c.html_title,
+            instagram: hv.instagram || c.hook || c.html_title,
+            youtube: hv.youtube || c.hook || c.html_title,
+          };
           ["tiktok", "instagram", "youtube"].forEach(function (p) {
             out +=
-              "[" + p + "] " + c.html_title + " " + TAGS[p].join(" ") + "\n";
+              "[" + p + "] " + lines[p] + " " + TAGS[p].join(" ") + " #Ad\n";
           });
           out += "\n";
         });

@@ -1,0 +1,18 @@
+name: gameplay-split
+description: "Story over gameplay. Pexels gameplay loop visual, finance voiceover, top captions."
+captions:
+  {
+    mode: chunk,
+    font_size: 80,
+    color: "#ffffff",
+    highlight: "#ffe53d",
+    stroke: 4,
+    top_px: 1150,
+  }
+hook: { font_size: 76, top_px: 300, side_px: 60, duration_sec: 2.0 }
+bg: gameplay
+broll_query: "gameplay"
+crop: auto
+motion: none
+audio: { music: false, music_vol: 0.18, whoosh: true, whoosh_vol: 0.55 }
+open_offset_sec: { tiktok: 0, instagram: 0.4, youtube: 0.8 }

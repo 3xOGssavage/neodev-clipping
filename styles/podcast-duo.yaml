@@ -1,0 +1,17 @@
+name: podcast-duo
+description: "Two-person podcasts. Face-centered crop, guest-naming hook, subtle push-in."
+captions:
+  {
+    mode: chunk,
+    font_size: 80,
+    color: "#ffffff",
+    highlight: "#ffe53d",
+    stroke: 4,
+    top_px: 1280,
+  }
+hook: { font_size: 76, top_px: 420, side_px: 60, duration_sec: 2.2 }
+bg: native
+crop: center
+motion: zoom
+audio: { music: false, music_vol: 0.18, whoosh: true, whoosh_vol: 0.55 }
+open_offset_sec: { tiktok: 0, instagram: 0.4, youtube: 0.8 }

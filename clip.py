@@ -170,6 +170,7 @@ def get_broll(keywords, clip_idx=0):
         rr = requests.get(url, timeout=30)
         if rr.status_code == 200 and len(rr.content) > 10000:
             out.write_bytes(rr.content)
+            _log_asset("broll", q, url, str(out))
             return out
     except Exception:
         return None
@@ -179,6 +180,74 @@ def get_broll(keywords, clip_idx=0):
 def face_track_fallback():
     # ponytail: MediaPipe ~10MB face-track stub — returns center if no model/fail, no hard dep
     return None  # center-crop fallback you picked when face not detected
+
+
+def _log_asset(kind, query, url, path):
+    """Dispute-proof log: every downloaded asset's source URL (Content ID claims)."""
+    try:
+        lp = ASSETS / "asset_log.csv"
+        if not lp.exists():
+            lp.write_text("date,kind,query,url,path\n", encoding="utf-8")
+        with lp.open("a", encoding="utf-8") as f:
+            f.write(
+                f"{datetime.now().isoformat(timespec='seconds')},{kind},{query},{url},{path}\n"
+            )
+    except Exception:
+        pass
+
+
+def _derive_visual(slug, mid, dur, style, anchor, crop_fg, master, visual, m):
+    """Style visual from full-frame master (cached). Returns True/False."""
+    bg = style.get("bg", "native")
+    if visual.exists() and visual.stat().st_size > 100 * 1024:
+        return True
+    if bg == "native":
+        fc = f"[0:v]{crop_fg},scale=1080:1920:flags=lanczos,setsar=1[v]"
+        cmd = (
+            f'"{FFMPEG}" -y -hwaccel cuda -i "{master}" -filter_complex "{fc}" '
+            f'-map "[v]" -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -an "{visual}"'
+        )
+    elif bg == "blurfill":
+        # ponytail: ffmpeg-baked blur bg + sharp fg — one decode in render, no CSS blur flake
+        fc = (
+            f"[0:v]split[a][b];[a]{crop_fg},scale=1080:1920:flags=lanczos,setsar=1[fg];"
+            f"[b]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+            f"gblur=sigma=40[bg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"
+        )
+        cmd = (
+            f'"{FFMPEG}" -y -hwaccel cuda -i "{master}" -filter_complex "{fc}" '
+            f'-map "[v]" -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -an "{visual}"'
+        )
+    elif bg in ("broll", "gameplay"):
+        q = style.get("broll_query") or "money"
+        broll = get_broll([q], clip_idx=int(mid[1:]) if mid[1:].isdigit() else 0)
+        if not broll or not Path(broll).exists():
+            print(f"[visual] no {bg} for {mid}, fallback native")
+            fc = f"[0:v]{crop_fg},scale=1080:1920:flags=lanczos,setsar=1[v]"
+            cmd = (
+                f'"{FFMPEG}" -y -hwaccel cuda -i "{master}" -filter_complex "{fc}" '
+                f'-map "[v]" -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -an "{visual}"'
+            )
+        else:
+            _log_asset(bg, q, "pexels-cache", str(broll))
+            cmd = (
+                f'"{FFMPEG}" -y -stream_loop -1 -i "{broll}" -t {dur} '
+                f'-vf "scale=1080:1920:force_original_aspect_ratio=increase,'
+                f'crop=1080:1920,setsar=1" -c:v h264_nvenc -preset p4 -cq 23 '
+                f'-pix_fmt yuv420p -an "{visual}"'
+            )
+    else:
+        print(f"[visual] unknown bg '{bg}', fallback native")
+        fc = f"[0:v]{crop_fg},scale=1080:1920:flags=lanczos,setsar=1[v]"
+        cmd = (
+            f'"{FFMPEG}" -y -hwaccel cuda -i "{master}" -filter_complex "{fc}" '
+            f'-map "[v]" -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -an "{visual}"'
+        )
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    if r.returncode != 0 or not visual.exists():
+        print(f"[visual] failed {mid}: {r.stderr[-300:]}")
+        return False
+    return True
 
 
 def cmd_new(args):
@@ -311,13 +380,41 @@ def cmd_moments(args):
         )
 
 
+def _hook_variants(slug, mid):
+    """Per-platform hook lines from campaigns/<slug>/hooks.yaml ({mid: {main,tiktok,..}})."""
+    try:
+        import yaml as _y
+
+        hp = CAMPAIGNS / slug / "hooks.yaml"
+        if hp.exists():
+            h = (_y.safe_load(hp.read_text(encoding="utf-8")) or {}).get(mid)
+            if isinstance(h, dict):
+                return {k: v for k, v in h.items() if isinstance(v, str)}
+            if isinstance(h, str):
+                return {"main": h}
+    except Exception:
+        pass
+    return {}
+
+
 def cmd_render(args):
     """Two-phase render: ffmpeg cuts+audio (NVENC) → HyperFrames overlay (captions/hook/watermark/music)."""
     sys.path.insert(0, str(ROOT))
-    from render_template import build_composition, run_hyperframes, load_caption_chunks
+    from render_template import (
+        build_composition,
+        run_hyperframes,
+        load_caption_chunks,
+        load_style,
+    )
 
     ensure_bin()
     slug = args.slug
+    # style: --style flag wins, else per-campaign map, else hormozi-clean
+    _style_name = getattr(args, "style", None) or {
+        "crash-inflation": "hormozi-clean",
+    }.get(slug, "hormozi-clean")
+    style = load_style(_style_name)
+    print(f"[style] {_style_name} (bg={style['bg']} motion={style.get('motion')})")
     camp = CAMPAIGNS / slug
     lib_source = next((LIB / slug).glob("source.*"), None)
     moments = (
@@ -354,16 +451,23 @@ def cmd_render(args):
 
         # ponytail: fixed 9:16 slice anchor per source layout (vision-checked):
         # Khan blackboard writing lives in LEFT third, hosts/presenters CENTER.
+        # Style crop: auto -> this map; explicit left|center in preset wins.
         _anchor = {"finance-compound": "left", "mortgage-rates": "left"}.get(
             slug, "center"
         )
-        crop_v = "crop=ih*9/16:ih:0:0" if _anchor == "left" else "crop=ih*9/16:ih"
-        # ---------- PHASE A — ffmpeg: trim + 9:16 crop + loudnorm + whoosh mixing ----------
+        if style.get("crop", "auto") in ("left", "center"):
+            _anchor = style["crop"]
+        crop_fg = "crop=ih*9/16:ih:0:0" if _anchor == "left" else "crop=ih*9/16:ih"
+        # ---------- PHASE A — ffmpeg: full-frame MASTER (no crop) + style visual
+        # Master keeps the whole frame so blurfill/broll styles never lose data.
         ae_root = ROOT / "render-room"
         ae_root.mkdir(exist_ok=True)
         rel_src = ae_root / "assets" / "src.mp4"
         shutil.copy(lib_source, rel_src)
-        # seek + crop+scale with hwaccel → base video w/ loudnorm (no subtitles — HFrames owns it)
+        master_mp4 = render_tmp / f"{slug}_{mid}_master.mp4"
+        visual_mp4 = render_tmp / f"{slug}_{mid}_{_style_name}_visual.mp4"
+        base_mp4 = visual_mp4  # downstream (mix/mux/gates) uses the visual
+        # seek + full-frame trim with hwaccel → master w/ loudnorm voice (HFrames owns captions)
         audio_filter = (
             f"[0:a]aformat=channel_layouts=stereo,"
             f"silenceremove=stop_periods=-1:stop_duration=0.4:stop_threshold=-35dB,"
@@ -371,15 +475,15 @@ def cmd_render(args):
         )
         cmd = (
             f'"{FFMPEG}" -y -hwaccel cuda -ss {m["start"]} -t {dur} -i "{rel_src}" '
-            f'-filter_complex "[0:v]{crop_v},scale=1080:1920:flags=lanczos,setsar=1[v];{audio_filter}" '
-            f'-map [v] -map [a] -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 "{base_mp4}"'
+            f'-filter_complex "[0:v]scale=-2:1080,setsar=1[v];{audio_filter}" '
+            f'-map [v] -map [a] -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 "{master_mp4}"'
         )
         r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-        if r.returncode != 0 or not base_mp4.exists():
+        if r.returncode != 0 or not master_mp4.exists():
             print(f"[FFMPEG] failed {mid}: {r.stderr[-400:]}")
             okay = False
             continue
-        # verify base duration matches moment (±0.5s) — fallback to output-seek if drift
+        # verify master duration matches moment (±0.5s) — fallback to output-seek if drift
         try:
             pr = subprocess.run(
                 [
@@ -390,7 +494,7 @@ def cmd_render(args):
                     "format=duration",
                     "-of",
                     "default=noprint_wrappers=1:nokey=1",
-                    str(base_mp4),
+                    str(master_mp4),
                 ],
                 capture_output=True,
                 text=True,
@@ -403,21 +507,57 @@ def cmd_render(args):
                 )
                 cmd2 = (
                     f'"{FFMPEG}" -y -hwaccel cuda -i "{rel_src}" -ss {m["start"]} -t {dur} '
-                    f'-filter_complex "[0:v]{crop_v},scale=1080:1920:flags=lanczos,setsar=1[v];{audio_filter}" '
-                    f'-map [v] -map [a] -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 "{base_mp4}"'
+                    f'-filter_complex "[0:v]scale=-2:1080,setsar=1[v];{audio_filter}" '
+                    f'-map [v] -map [a] -c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 "{master_mp4}"'
                 )
                 r2 = subprocess.run(cmd2, shell=True, capture_output=True, text=True)
-                if r2.returncode != 0 or not base_mp4.exists():
+                if r2.returncode != 0 or not master_mp4.exists():
                     print(f"[FFMPEG] retry failed {mid}: {r2.stderr[-400:]}")
                     okay = False
                     continue
         except Exception as e:
             print(f"[FFMPEG] probe skip {mid}: {e}")
-        # verify base (must be >100KB; static blackboard encodes tiny — 200KB rejects valid shorts)
-        if base_mp4.stat().st_size < 100 * 1024:
+        # ---------- PHASE A2 — style visual derivation (cached per slug_mid_style)
+        if not _derive_visual(
+            slug, mid, dur, style, _anchor, crop_fg, master_mp4, visual_mp4, m
+        ):
+            okay = False
+            continue
+        # verify visual: valid video stream + duration match (video-only file,
+        # so no size gate — static blackboard encodes tiny; 20KB floor vs 0-byte)
+        if visual_mp4.stat().st_size < 20 * 1024:
             print(f"[FFMPEG] too small {mid}")
             okay = False
             continue
+        try:
+            _pv = subprocess.run(
+                [
+                    str(FFPROBE),
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "format=duration:stream=codec_type",
+                    "-of",
+                    "default=noprint_wrappers=1",
+                    str(visual_mp4),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            _vdur = 0.0
+            for _line in (_pv.stdout or "").splitlines():
+                if _line.startswith("duration="):
+                    try:
+                        _vdur = float(_line.split("=", 1)[1])
+                    except ValueError:
+                        pass
+            if abs(_vdur - dur) > 0.6:
+                print(f"[visual] duration drift {mid}: {_vdur:.2f}s vs {dur:.2f}s")
+                okay = False
+                continue
+        except Exception as e:
+            print(f"[visual] probe skip {mid}: {e}")
 
         # ---------- PHASE B — compositing in HyperFrames ----------
         broll_path = get_broll(
@@ -429,12 +569,35 @@ def cmd_render(args):
         if not chunks:
             chunks = [{"s": 0.2, "e": min(1.5, dur), "text": (m["text"][:40] + "...")}]
 
+        # hooks.yaml (S2) wins, else moment hook, else generic fallback
         hook = m.get("hook") or "STOP — this financial trick hides in plain sight."
+        try:
+            _hp = camp / "hooks.yaml"
+            if _hp.exists():
+                import yaml as _y
+
+                _hooks = _y.safe_load(_hp.read_text(encoding="utf-8")) or {}
+                _h = _hooks.get(mid)
+                if isinstance(_h, str) and _h.strip():
+                    hook = _h
+                elif isinstance(_h, dict):
+                    hook = _h.get("main") or _h.get("tiktok") or hook
+        except Exception:
+            pass
+        au = style.get("audio", {})
         music_tracks = sorted(ASSETS.glob("music/track*.mp3"))
-        music_path = str(
-            (music_tracks[int(mid[1:]) % len(music_tracks)]) if music_tracks else ""
+        music_path = (
+            str(
+                (music_tracks[int(mid[1:]) % len(music_tracks)]) if music_tracks else ""
+            )
+            if au.get("music")
+            else ""
         )
-        whoosh_path = str(get_whoosh(int(mid[1:]) if mid[1:].isdigit() else 0) or "")
+        whoosh_path = (
+            str(get_whoosh(int(mid[1:]) if mid[1:].isdigit() else 0) or "")
+            if au.get("whoosh", True)
+            else ""
+        )
 
         build_composition(
             slug=slug,
@@ -448,6 +611,7 @@ def cmd_render(args):
             broll_path=str(broll_path)
             if broll_path and Path(broll_path).exists()
             else None,
+            style=style,
         )
         # HyperFrames needs composition assets under its project root.
         # Keep the base clip inside render-room/assets/clip.mp4 (before render).
@@ -459,13 +623,14 @@ def cmd_render(args):
             okay = False
             continue
 
-        # ---------- PHASE C — audio mix (voice + music 0.18 + whoosh 0.55/1.8s) + final mux
-        # HyperFrames video is muted by design; voice lives in base_mp4.
+        # ---------- PHASE C — audio mix (voice + style music/whoosh) + final mux
+        # HyperFrames video is muted by design; voice lives in master_mp4.
         mixed_mp4 = render_tmp / f"{slug}_{mid}_mixed.mp4"
         use_music = music_path and Path(music_path).exists()
         use_whoosh = whoosh_path and Path(whoosh_path).exists()
+        _mv, _wv = float(au.get("music_vol", 0.18)), float(au.get("whoosh_vol", 0.55))
         if use_music or use_whoosh:
-            ins = f'-i "{base_mp4}"'
+            ins = f'-i "{master_mp4}"'
             if use_music:
                 ins += f' -i "{music_path}"'
             if use_whoosh:
@@ -473,7 +638,7 @@ def cmd_render(args):
             if use_music and use_whoosh:
                 fc = (
                     f"[0:a]apad=whole_dur={dur},atrim=duration={dur}[b0];"
-                    "[1:a]volume=0.18[mus];[2:a]volume=0.55,atrim=duration=1.8,"
+                    f"[1:a]volume={_mv}[mus];[2:a]volume={_wv},atrim=duration=1.8,"
                     "afade=t=out:st=1.5:d=0.3[who];[b0][mus]amix=inputs=2:duration=first:"
                     "dropout_transition=0[mix1];[mix1][who]amix=inputs=2:duration=first:"
                     "dropout_transition=0[out]"
@@ -481,13 +646,13 @@ def cmd_render(args):
             elif use_music:
                 fc = (
                     f"[0:a]apad=whole_dur={dur},atrim=duration={dur}[b0];"
-                    "[1:a]volume=0.18[mus];[b0][mus]amix=inputs=2:duration=first:"
+                    f"[1:a]volume={_mv}[mus];[b0][mus]amix=inputs=2:duration=first:"
                     "dropout_transition=0[out]"
                 )
             else:
                 fc = (
                     f"[0:a]apad=whole_dur={dur},atrim=duration={dur}[b0];"
-                    "[1:a]volume=0.55,atrim=duration=1.8,"
+                    f"[1:a]volume={_wv},atrim=duration=1.8,"
                     "afade=t=out:st=1.5:d=0.3[who];[b0][who]amix=inputs=2:duration=first:"
                     "dropout_transition=0[out]"
                 )
@@ -502,9 +667,9 @@ def cmd_render(args):
                 print(
                     f"[AUDIO] mix failed {mid}, using base audio: {rmx.stderr[-300:]}"
                 )
-                mixed_mp4 = base_mp4
+                mixed_mp4 = master_mp4
         else:
-            mixed_mp4 = base_mp4
+            mixed_mp4 = master_mp4
         rm = subprocess.run(
             f'"{FFMPEG}" -y -i "{hf_mp4}" -i "{mixed_mp4}" -map 0:v -map 1:a '
             f'-c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest "{final_mp4}"',
@@ -518,11 +683,27 @@ def cmd_render(args):
             continue
 
         # ---------- Move final to campaigns + ready_to_post + clips.js entry ----------
+        # Per-platform opening-frame variance (Round 8): re-trim shifts the window
+        # so the 3 uploads aren't fingerprint-identical. Offsets from preset.
         shutil.copy(final_mp4, out_mp4)
+        _offs = style.get("open_offset_sec", {}) or {}
         for plat in ["tiktok", "instagram", "youtube"]:
             rd = READY / plat / f"{slug}_{mid}.mp4"
             rd.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(final_mp4, rd)
+            _off = float(_offs.get(plat, 0) or 0)
+            if _off > 0 and dur - _off >= 5:
+                _ro = subprocess.run(
+                    f'"{FFMPEG}" -y -ss {_off} -t {dur - _off} -i "{final_mp4}" '
+                    f"-c:v h264_nvenc -preset p4 -cq 23 -pix_fmt yuv420p "
+                    f'-c:a aac -b:a 192k -ar 48000 -movflags +faststart "{rd}"',
+                    shell=True,
+                    capture_output=True,
+                    text=True,
+                )
+                if _ro.returncode != 0 or not rd.exists():
+                    shutil.copy(final_mp4, rd)
+            else:
+                shutil.copy(final_mp4, rd)
         clips_js_entries.append(
             {
                 "slug": slug,
@@ -531,8 +712,11 @@ def cmd_render(args):
                 "tiktok": f"ready_to_post/tiktok/{slug}_{mid}.mp4",
                 "instagram": f"ready_to_post/instagram/{slug}_{mid}.mp4",
                 "youtube": f"ready_to_post/youtube/{slug}_{mid}.mp4",
-                "html_title": m.get("hook", slug),
+                "html_title": hook,
                 "duration": dur,
+                "style": _style_name,
+                "hook": hook,
+                "hook_variants": _hook_variants(slug, mid),
             }
         )
 
@@ -733,6 +917,11 @@ def main():
     s.set_defaults(func=cmd_moments)
     s = sub.add_parser("render", help="Render 9:16 clips")
     s.add_argument("slug")
+    s.add_argument(
+        "--style",
+        default=None,
+        help="Preset from styles/ (default: campaign map, else hormozi-clean)",
+    )
     s.set_defaults(func=cmd_render)
     s = sub.add_parser("qc", help="QC gate")
     s.add_argument("slug")

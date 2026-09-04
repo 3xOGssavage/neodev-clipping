@@ -51,5 +51,6 @@ openshorts/
 node_modules/
 .cache/
 .render_tmp/
+.playwright-mcp/
 analysis_frames/
 render-room/snapshots/

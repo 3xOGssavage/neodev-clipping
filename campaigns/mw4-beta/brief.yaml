@@ -1,0 +1,47 @@
+# brief.yaml — MW4 Multiplayer Beta (real campaign, Clipping Culture)
+# Source: Google Doc brief, read 2026-09-05. Official footage ONLY.
+niche: "gaming/esports"
+game: "Call of Duty Modern Warfare 4"
+campaign: "MW4 Multiplayer Beta Gameplay Clipping"
+source_license: "permission-letter"
+owner_permission: true
+whop_mode: false
+clipping_culture: true
+rate: 0.0
+min_threshold: 0
+max_payout: 0
+end_date: "2026-10-23"
+duration_min: 10
+duration_max: 60
+fan_page: "new gaming page (separate from neodev finance)"
+language: "en"
+content_folder: "https://app.mediasilo.com/review/6a88a6c15a183a21eeeae9e6"
+logo_url: "https://app.mediasilo.com/review/6a88d14150aff85a5029a952/f/e0656f5d-1bda-40aa-a66f-8ecff723ae5e"
+caption_required_line: "Pre-order Modern Warfare 4 today and play day one, October 23rd"
+tag_required: "@callofduty"
+ftc: "#Ad"
+ftc_rule: "alone on its own line, first hashtag after text, max 3 extra related hashtags"
+on_screen_required:
+  - "MW4 Open Beta"
+  - "This Weekend"
+on_screen_options:
+  - "Modern Warfare 4 Gameplay is here"
+  - "Modern Warfare 4 Multiplayer Gameplay"
+  - "Modern Warfare 4 Gameplay Action"
+  - "Modern Warfare 4 Multiplayer Beta Gameplay"
+  - "Modern Warfare 4 Beta Gameplay Has Arrived"
+  - "Inside the Modern Warfare 4 Multiplayer Beta"
+on_screen_pick: "MW4 OPEN BETA - THIS WEEKEND"
+audio_policy: "original-only"
+music_allowed: false
+whoosh_allowed: false
+watermark_logo: true
+captions_mode: "title-only"
+post_specs:
+  min_seconds: 10
+  quality: "high-only, no blurry, no raw reel as-is, best gunplay edit"
+  keep_days: 30
+  likes_visible: true
+  engagement_min: "0.20% (1000 views = min 2 likes)"
+  audience: "Tier 1-2 majority"
+hashtags: []

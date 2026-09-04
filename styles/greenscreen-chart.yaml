@@ -1,13 +1,15 @@
 name: greenscreen-chart
-description: "Explainer over proof. Blurred full-frame base behind a sharp crop — no ink lost."
+description: "Explainer over proof. Blurred full-frame base behind sharp crop, Anton words."
+font: Anton
 captions:
   {
-    mode: chunk,
-    font_size: 72,
+    mode: word,
+    font_size: 80,
     color: "#ffffff",
-    highlight: "#ffe53d",
-    stroke: 3,
-    top_px: 1300,
+    highlight: "#FFD93D",
+    stroke: 5,
+    top_px: 1000,
+    caps: true,
   }
 hook: { font_size: 72, top_px: 400, side_px: 70, duration_sec: 2.0 }
 bg: blurfill

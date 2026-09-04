@@ -1,13 +1,15 @@
 name: broll-money
-description: "Finance voiceover over money B-roll. Pexels loop visual, voice stays."
+description: "Finance voiceover over money B-roll. Anton word captions, soft bed."
+font: Anton
 captions:
   {
-    mode: chunk,
-    font_size: 84,
-    color: "#ffe53d",
-    highlight: "#ffe53d",
-    stroke: 4,
-    top_px: 1250,
+    mode: word,
+    font_size: 88,
+    color: "#ffffff",
+    highlight: "#FFD93D",
+    stroke: 5,
+    top_px: 1000,
+    caps: true,
   }
 hook: { font_size: 84, top_px: 380, side_px: 60, duration_sec: 2.0 }
 bg: broll

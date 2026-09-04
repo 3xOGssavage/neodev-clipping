@@ -1,5 +1,6 @@
 name: dynamic-minimal
-description: "2026 meta. Plain bold white word chunks, thin stroke, calm premium feel."
+description: "2026 meta. Inter white chunks, thin stroke, calm premium feel."
+font: Inter
 captions:
   {
     mode: chunk,
@@ -8,6 +9,7 @@ captions:
     highlight: "#ffffff",
     stroke: 3,
     top_px: 1300,
+    caps: false,
   }
 hook: { font_size: 72, top_px: 400, side_px: 70, duration_sec: 2.0 }
 bg: native

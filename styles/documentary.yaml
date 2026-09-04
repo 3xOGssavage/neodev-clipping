@@ -1,5 +1,6 @@
 name: documentary
-description: "Cinematic explainers. Small lower-third captions, slow drift, soft bed."
+description: "Cinematic explainers. Inter lower-third sentence captions, slow drift."
+font: Inter
 captions:
   {
     mode: chunk,
@@ -8,6 +9,7 @@ captions:
     highlight: "#ffffff",
     stroke: 3,
     top_px: 1400,
+    caps: false,
   }
 hook: { font_size: 64, top_px: 300, side_px: 70, duration_sec: 2.5 }
 bg: native

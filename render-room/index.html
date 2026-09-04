@@ -5,51 +5,54 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <style>
   @font-face { font-family:"InterBold"; src:url("assets/fonts/Inter-Bold.ttf"); font-weight:700; }
+  @font-face { font-family:"Anton"; src:url("assets/fonts/Anton-Regular.ttf"); font-weight:400; }
+  @font-face { font-family:"ArchivoBlack"; src:url("assets/fonts/ArchivoBlack-Regular.ttf"); font-weight:400; }
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:InterBold,Inter,sans-serif}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:"Anton","ArchivoBlack",InterBold,sans-serif}
   #root{position:absolute;inset:0;background:#000;}
   #vid-wrap{position:absolute;inset:0;z-index:1}
   #vid-wrap video{width:100%;height:100%;object-fit:cover}
-  #wm{position:absolute;top:180px;right:150px;font-size:26px;color:rgba(255,255,255,.75);z-index:20;font-weight:700}
+  #wm{position:absolute;top:180px;right:150px;font-size:26px;color:rgba(255,255,255,.75);z-index:20;font-weight:700;font-family:InterBold,Inter,sans-serif}
   #hook{position:absolute;top:380px;left:60px;right:60px;font-size:84px;font-weight:700;color:#fff;
       line-height:1.1;text-wrap:balance;z-index:20;text-shadow:0 6px 0 #000,0 0 40px rgba(0,0,0,.9);}
-  #hook b{color:#ffe53d}
-  #capLayer{position:absolute;left:60px;right:60px;top:1250px;text-align:center;z-index:20}
-  .cap{display:inline-block;font-size:84px;font-weight:700;color:#ffe53d;
-       -webkit-text-stroke:4px #000;padding:2px 12px;margin:0 1px;
+  #hook b{color:#FFD93D}
+  #capLayer{position:absolute;left:60px;right:60px;top:1000px;text-align:center;z-index:20}
+  .cap,.capline{display:inline-block;font-family:"Anton","ArchivoBlack",InterBold,sans-serif;text-transform:uppercase;font-size:88px;font-weight:700;color:#ffffff;
+       -webkit-text-stroke:5px #000;padding:2px 12px;margin:0 1px;
        text-shadow:0 4px 0 #000,0 0 20px rgba(0,0,0,.85),0 0 50px rgba(0,0,0,.5);
        opacity:0;will-change:transform,opacity}
+  .capline .w{display:inline-block;color:#ffffff;margin:0 14px;transition:color .06s,transform .06s}
+  .capline .w.on{transform:scale(1.08)}
+  .capline .w-hot.on{color:#FFD93D}
+  .capline .w-money.on{color:#39FF14}
+  .capline .w-risk.on{color:#FF5252}
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="clip" data-start="0" data-duration="9.340" data-width="1080" data-height="1920">
-  <div id="vid-wrap"><video id="base" data-start="0" data-duration="9.340" data-track-index="0" data-media-start="0" src="assets/clip.mp4" muted playsinline loop></video></div>
-  <div id="wm" class="clip" data-start="0" data-duration="9.340" data-track-index="3">neodev clipping</div>
-  <div id="hook" class="clip" data-start="0" data-duration="2.000" data-track-index="3">The <b>trick</b> banks use on YOU</div>
-  <div id="capLayer"><span class="cap clip" data-start="0.000" data-duration="0.440" data-track-index="2">It is</span>
-<span class="cap clip" data-start="0.440" data-duration="0.480" data-track-index="2">easier to</span>
-<span class="cap clip" data-start="0.920" data-duration="0.360" data-track-index="2">think of</span>
-<span class="cap clip" data-start="1.280" data-duration="0.440" data-track-index="2">compound</span>
-<span class="cap clip" data-start="1.720" data-duration="0.440" data-track-index="2">interest</span>
-<span class="cap clip" data-start="2.160" data-duration="0.400" data-track-index="2">as</span>
-<span class="cap clip" data-start="2.560" data-duration="0.840" data-track-index="2">interest</span>
-<span class="cap clip" data-start="3.400" data-duration="0.440" data-track-index="2">on</span>
-<span class="cap clip" data-start="3.840" data-duration="0.500" data-track-index="2">interest.</span>
-<span class="cap clip" data-start="4.820" data-duration="0.500" data-track-index="2">To</span>
-<span class="cap clip" data-start="5.320" data-duration="0.500" data-track-index="2">understand</span>
-<span class="cap clip" data-start="5.820" data-duration="0.460" data-track-index="2">compound</span>
-<span class="cap clip" data-start="6.280" data-duration="0.500" data-track-index="2">interest,</span>
-<span class="cap clip" data-start="7.120" data-duration="0.520" data-track-index="2">let&#x27;s first</span>
-<span class="cap clip" data-start="7.640" data-duration="0.500" data-track-index="2">look at</span>
-<span class="cap clip" data-start="8.140" data-duration="0.440" data-track-index="2">simple</span>
-<span class="cap clip" data-start="8.580" data-duration="0.520" data-track-index="2">interest,</span></div>
+<div id="root" data-composition-id="clip" data-start="0" data-duration="9.620" data-width="1080" data-height="1920">
+  <div id="vid-wrap"><video id="base" data-start="0" data-duration="9.620" data-track-index="0" data-media-start="0" src="assets/clip.mp4" muted playsinline loop></video></div>
+  <div id="wm" class="clip" data-start="0" data-duration="9.620" data-track-index="3">neodev clipping</div>
+  <div id="hook" class="clip" data-start="0" data-duration="2.000" data-track-index="3"><b>Banks</b> pray you never learn this math</div>
+  <div id="capLayer"><span class="capline clip" data-start="0.000" data-duration="0.740" data-track-index="2"><span class="w w-hot" id="g0w0" data-ws="0.000">out</span> <span class="w w-hot" id="g0w1" data-ws="0.140">how</span> <span class="w w-hot" id="g0w2" data-ws="0.340">quickly</span></span>
+<span class="capline clip" data-start="0.740" data-duration="1.440" data-track-index="2"><span class="w w-hot" id="g1w0" data-ws="0.740">something</span> <span class="w w-hot" id="g1w1" data-ws="1.380">compounds</span> <span class="w w-hot" id="g1w2" data-ws="1.900">and</span></span>
+<span class="capline clip" data-start="2.180" data-duration="0.460" data-track-index="2"><span class="w w-hot" id="g2w0" data-ws="2.180">then</span> <span class="w w-hot" id="g2w1" data-ws="2.260">we&#x27;ll</span> <span class="w w-hot" id="g2w2" data-ws="2.400">actually</span></span>
+<span class="capline clip" data-start="2.640" data-duration="1.180" data-track-index="2"><span class="w w-hot" id="g3w0" data-ws="2.640">see</span> <span class="w w-hot" id="g3w1" data-ws="3.240">how</span> <span class="w w-hot" id="g3w2" data-ws="3.540">good</span></span>
+<span class="capline clip" data-start="3.820" data-duration="0.800" data-track-index="2"><span class="w w-hot" id="g4w0" data-ws="3.820">of</span> <span class="w w-hot" id="g4w1" data-ws="3.980">an</span> <span class="w w-hot" id="g4w2" data-ws="4.060">approximation</span></span>
+<span class="capline clip" data-start="5.200" data-duration="0.880" data-track-index="2"><span class="w w-hot" id="g5w0" data-ws="5.200">this</span> <span class="w w-hot" id="g5w1" data-ws="5.400">really</span> <span class="w w-hot" id="g5w2" data-ws="5.740">is.</span></span>
+<span class="capline clip" data-start="6.440" data-duration="0.480" data-track-index="2"><span class="w w-hot" id="g6w0" data-ws="6.440">So</span> <span class="w w-hot" id="g6w1" data-ws="6.580">just</span> <span class="w w-hot" id="g6w2" data-ws="6.700">as</span></span>
+<span class="capline clip" data-start="6.920" data-duration="0.680" data-track-index="2"><span class="w w-hot" id="g7w0" data-ws="6.920">a</span> <span class="w w-hot" id="g7w1" data-ws="7.020">review,</span> <span class="w w-hot" id="g7w2" data-ws="7.500">let&#x27;s</span></span>
+<span class="capline clip" data-start="7.600" data-duration="0.460" data-track-index="2"><span class="w w-hot" id="g8w0" data-ws="7.600">say</span> <span class="w w-hot" id="g8w1" data-ws="7.700">I&#x27;m</span> <span class="w w-hot" id="g8w2" data-ws="7.900">running</span></span>
+<span class="capline clip" data-start="8.060" data-duration="0.660" data-track-index="2"><span class="w w-hot" id="g9w0" data-ws="8.060">some</span> <span class="w w-hot" id="g9w1" data-ws="8.320">type</span> <span class="w w-hot" id="g9w2" data-ws="8.560">of</span></span>
+<span class="capline clip" data-start="8.720" data-duration="0.560" data-track-index="2"><span class="w w-hot" id="g10w0" data-ws="8.720">a</span> <span class="w w-hot" id="g10w1" data-ws="8.840">bank</span> <span class="w w-hot" id="g10w2" data-ws="9.100">and</span></span>
+<span class="capline clip" data-start="9.280" data-duration="0.340" data-track-index="2"><span class="w w-hot" id="g11w0" data-ws="9.280">I</span> <span class="w w-hot" id="g11w1" data-ws="9.360">tell</span> <span class="w w-hot" id="g11w2" data-ws="9.560">you</span></span></div>
 </div>
 <script>
 window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
 tl.fromTo("#hook",{y:36,opacity:0},{y:0,opacity:1,duration:0.45,ease:"power2.out"},0);
 tl.to("#hook",{opacity:0,duration:0.22},1.720);
-document.querySelectorAll(".cap").forEach((el)=>{const t=parseFloat(el.getAttribute("data-start"));tl.fromTo(el,{scale:0.8,opacity:0,y:28},{scale:1,opacity:1,y:0,duration:0.22,ease:"back.out(1.7)"},t);});
-tl.set({},{}, 9.340);
+document.querySelectorAll(".capline").forEach((el)=>{const t=parseFloat(el.getAttribute("data-start"));tl.fromTo(el,{scale:0.96,opacity:0},{scale:1,opacity:1,duration:0.12,ease:"power2.out"},t);});
+document.querySelectorAll(".capline .w").forEach((w)=>{const t=parseFloat(w.getAttribute("data-ws"));tl.call(()=>{w.classList.add("on");},null,t);tl.fromTo(w,{scale:1},{scale:1.1,duration:0.1,ease:"power2.out"},t);});
+tl.set({},{}, 9.620);
 window.__timelines["clip"]=tl;
 </script>
 </body></html>

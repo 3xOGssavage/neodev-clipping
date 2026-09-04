@@ -405,6 +405,7 @@ def cmd_render(args):
         run_hyperframes,
         load_caption_chunks,
         load_style,
+        build_word_groups,
     )
 
     ensure_bin()
@@ -564,8 +565,11 @@ def cmd_render(args):
             extract_keywords(m.get("text", "")),
             clip_idx=int(mid[1:]) if mid[1:].isdigit() else 0,
         )
-        # caption chunks (bigram from transcript words)
-        chunks = load_caption_chunks(slug, m["start"], m["end"])
+        # caption units: word groups (traveling highlight) or bigram chunks
+        if style.get("captions", {}).get("mode") == "word":
+            chunks = build_word_groups(slug, m["start"], m["end"])
+        else:
+            chunks = load_caption_chunks(slug, m["start"], m["end"])
         if not chunks:
             chunks = [{"s": 0.2, "e": min(1.5, dur), "text": (m["text"][:40] + "...")}]
 

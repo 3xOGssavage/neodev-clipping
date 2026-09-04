@@ -1,5 +1,6 @@
 import html
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -11,13 +12,15 @@ STYLES_DIR = ROOT / "styles"
 # hormozi-clean values = today's proven output; every preset falls back here.
 STYLE_DEFAULTS = {
     "name": "hormozi-clean",
+    "font": "Anton",
     "captions": {
-        "mode": "chunk",
-        "font_size": 84,
-        "color": "#ffe53d",
-        "highlight": "#ffe53d",
-        "stroke": 4,
-        "top_px": 1250,
+        "mode": "word",
+        "font_size": 88,
+        "color": "#ffffff",
+        "highlight": "#FFD93D",
+        "stroke": 8,
+        "top_px": 1150,
+        "caps": True,
     },
     "hook": {"font_size": 84, "top_px": 380, "side_px": 60, "duration_sec": 2.0},
     "bg": "native",
@@ -87,6 +90,108 @@ def _highlight_hook(hook_text: str, highlight: str = "#ffe53d") -> str:
     return " ".join(out)
 
 
+# finance keyword grammar (OpenClip Mozi): money/wins green, warnings red.
+MONEY_RE = re.compile(
+    r"\$|million|billion|profit|revenue|money|rich|dollar|cost|price|pay\b|"
+    r"sales|earn|wealth|cash|invest",
+    re.IGNORECASE,
+)
+RISK_RE = re.compile(
+    r"\blose\b|loss|debt|fail|mistake|warning|risk|broke|poor|crash|scam|trap",
+    re.IGNORECASE,
+)
+
+FONTS = ["Anton-Regular.ttf", "ArchivoBlack-Regular.ttf", "Inter-Bold.ttf"]
+
+
+def _word_class(w):
+    if MONEY_RE.search(w):
+        return "w-money"
+    if RISK_RE.search(w):
+        return "w-risk"
+    return "w-hot"
+
+
+def build_word_groups(slug, start, end, max_words=3, pause_split=0.6):
+    """Word-timed caption groups (2-3 words) from transcript word timestamps.
+
+    Returns [{s, e, words: [{w, s, e}]}] times relative to moment start.
+    Split on pauses > pause_split or max_words cap. Inner word timing is
+    preserved — that's what drives the traveling highlight.
+    """
+    t_path = ROOT / "campaigns" / slug / "transcript.json"
+    if not t_path.exists():
+        return []
+    t = json.loads(t_path.read_text(encoding="utf-8"))
+    words = []
+    for seg in t.get("segments", []):
+        for w in seg.get("words") or []:
+            try:
+                ws, we = float(w["start"]), float(w["end"])
+            except Exception:
+                continue
+            if we <= start or ws >= end or we - ws <= 0:
+                continue
+            txt = str(w.get("word", "")).strip()
+            if txt:
+                words.append({"w": txt, "s": ws - start, "e": we - start})
+    groups, cur = [], []
+    for i, w in enumerate(words):
+        cur.append(w)
+        gap = (words[i + 1]["s"] - w["e"]) if i + 1 < len(words) else 99
+        if len(cur) >= max_words or gap > pause_split:
+            groups.append(
+                {
+                    "s": max(cur[0]["s"], 0),
+                    "e": min(cur[-1]["e"], end - start),
+                    "words": cur,
+                }
+            )
+            cur = []
+    if cur:
+        groups.append(
+            {
+                "s": max(cur[0]["s"], 0),
+                "e": min(cur[-1]["e"], end - start),
+                "words": cur,
+            }
+        )
+    return [g for g in groups if g["e"] - g["s"] >= 0.05]
+
+
+def _captions_html_words(groups, duration: float):
+    parts = []
+    for gi, g in enumerate(groups):
+        try:
+            s = max(float(g["s"]), 0.0)
+            e = min(float(g["e"]), float(duration))
+        except Exception:
+            continue
+        if e - s < 0.05 or s >= duration:
+            continue
+        spans = []
+        for wi, w in enumerate(g.get("words", [])):
+            try:
+                ws = max(float(w["s"]), 0.0)
+            except Exception:
+                continue
+            t = html.escape(str(w.get("w", "")).strip())
+            if not t:
+                continue
+            spans.append(
+                f'<span class="w {_word_class(t)}" id="g{gi}w{wi}" '
+                f'data-ws="{ws:.3f}">{t}</span>'
+            )
+        if not spans:
+            continue
+        parts.append(
+            f'<span class="capline clip" data-start="{s:.3f}" '
+            f'data-duration="{e - s:.3f}" data-track-index="2">'
+            f"{' '.join(spans)}</span>"
+        )
+    return "\n".join(parts)
+
+
 def _captions_html(captions, duration: float) -> str:
     parts = []
     for c in captions:
@@ -137,15 +242,34 @@ def build_composition(
     )
     cap = st["captions"]
     hk = st["hook"]
-    if cap.get("mode", "chunk") != "chunk":
-        print(
-            f"[style] caption mode '{cap.get('mode')}' not implemented yet — using chunk"
-        )
+    mode = cap.get("mode", "chunk")
     dur = float(duration)
     hook_dur = min(float(hk.get("duration_sec", 2.0)), dur)
     kw_color = cap.get("highlight", "#ffe53d")
     hook_html = _highlight_hook(hook_text or "", kw_color)
-    caps_html = _captions_html(captions or [], dur)
+    if (
+        mode == "word"
+        and captions
+        and isinstance(captions[0], dict)
+        and "words" in captions[0]
+    ):
+        caps_html = _captions_html_words(captions, dur)
+        word_js = (
+            '\ndocument.querySelectorAll(".capline .w").forEach((w)=>{'
+            'const t=parseFloat(w.getAttribute("data-ws"));'
+            'tl.call(()=>{w.classList.add("on");},null,t);'
+            'tl.fromTo(w,{scale:1},{scale:1.1,duration:0.1,ease:"power2.out"},t);});'
+        )
+    else:
+        if mode == "word":
+            print("[style] word mode got chunk input — rendering chunk")
+        caps_html = _captions_html(captions or [], dur)
+        word_js = (
+            '\ndocument.querySelectorAll(".cap").forEach((el)=>{'
+            'const t=parseFloat(el.getAttribute("data-start"));'
+            "tl.fromTo(el,{scale:0.96,opacity:0},{scale:1,opacity:1,"
+            'duration:0.12,ease:"power2.out"},t);});'
+        )
     vsrc = html.escape(video_src or "assets/clip.mp4", quote=True)
     fs, cc = int(cap["font_size"]), cap["color"]
     stroke, ctop = int(cap["stroke"]), int(cap["top_px"])
@@ -156,6 +280,12 @@ def build_composition(
             f'\ntl.fromTo("#vid-wrap",{{scale:1}},{{scale:1.06,'
             f'duration:{dur:.3f},ease:"none"}},0);'
         )
+    fontfam = (
+        '"Anton","ArchivoBlack",InterBold,sans-serif'
+        if st.get("font", "Anton") == "Anton"
+        else "InterBold,Inter,sans-serif"
+    )
+    upcase = "text-transform:uppercase;" if cap.get("caps", True) else ""
     page = f"""<!doctype html>
 <html>
 <head>
@@ -163,20 +293,27 @@ def build_composition(
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <style>
   @font-face {{ font-family:"InterBold"; src:url("assets/fonts/Inter-Bold.ttf"); font-weight:700; }}
+  @font-face {{ font-family:"Anton"; src:url("assets/fonts/Anton-Regular.ttf"); font-weight:400; }}
+  @font-face {{ font-family:"ArchivoBlack"; src:url("assets/fonts/ArchivoBlack-Regular.ttf"); font-weight:400; }}
   *{{margin:0;padding:0;box-sizing:border-box}}
-  html,body{{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:InterBold,Inter,sans-serif}}
+  html,body{{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:{fontfam}}}
   #root{{position:absolute;inset:0;background:#000;}}
   #vid-wrap{{position:absolute;inset:0;z-index:1}}
   #vid-wrap video{{width:100%;height:100%;object-fit:cover}}
-  #wm{{position:absolute;top:180px;right:150px;font-size:26px;color:rgba(255,255,255,.75);z-index:20;font-weight:700}}
+  #wm{{position:absolute;top:180px;right:150px;font-size:26px;color:rgba(255,255,255,.75);z-index:20;font-weight:700;font-family:InterBold,Inter,sans-serif}}
   #hook{{position:absolute;top:{htop}px;left:{hside}px;right:{hside}px;font-size:{hfs}px;font-weight:700;color:#fff;
       line-height:1.1;text-wrap:balance;z-index:20;text-shadow:0 6px 0 #000,0 0 40px rgba(0,0,0,.9);}}
   #hook b{{color:{kw_color}}}
   #capLayer{{position:absolute;left:60px;right:60px;top:{ctop}px;text-align:center;z-index:20}}
-  .cap{{display:inline-block;font-size:{fs}px;font-weight:700;color:{cc};
+  .cap,.capline{{display:inline-block;font-family:{fontfam};{upcase}font-size:{fs}px;font-weight:700;color:{cc};
        -webkit-text-stroke:{stroke}px #000;padding:2px 12px;margin:0 1px;
        text-shadow:0 4px 0 #000,0 0 20px rgba(0,0,0,.85),0 0 50px rgba(0,0,0,.5);
        opacity:0;will-change:transform,opacity}}
+  .capline .w{{display:inline-block;color:{cc};margin:0 14px;transition:color .06s,transform .06s}}
+  .capline .w.on{{transform:scale(1.08)}}
+  .capline .w-hot.on{{color:{kw_color}}}
+  .capline .w-money.on{{color:#39FF14}}
+  .capline .w-risk.on{{color:#FF5252}}
 </style>
 </head>
 <body>
@@ -190,20 +327,23 @@ def build_composition(
 window.__timelines=window.__timelines||{{}};const tl=gsap.timeline({{paused:true}});
 tl.fromTo("#hook",{{y:36,opacity:0}},{{y:0,opacity:1,duration:0.45,ease:"power2.out"}},0);
 tl.to("#hook",{{opacity:0,duration:0.22}},{max(hook_dur - 0.28, 0.3):.3f});{zoom_js}
-document.querySelectorAll(".cap").forEach((el)=>{{const t=parseFloat(el.getAttribute("data-start"));tl.fromTo(el,{{scale:0.8,opacity:0,y:28}},{{scale:1,opacity:1,y:0,duration:0.22,ease:"back.out(1.7)"}},t);}});
+document.querySelectorAll(".capline").forEach((el)=>{{const t=parseFloat(el.getAttribute("data-start"));tl.fromTo(el,{{scale:0.96,opacity:0}},{{scale:1,opacity:1,duration:0.12,ease:"power2.out"}},t);}});{word_js}
 tl.set({{}},{{}}, {dur:.3f});
 window.__timelines["clip"]=tl;
 </script>
 </body></html>"""
     out = RENDER_ROOM / "index.html"
     out.write_text(page, encoding="utf-8")
-    # ensure local font present for headless render
+    # ensure local fonts present for headless render
     try:
-        src_font = ROOT / "assets" / "fonts" / "Inter-Bold.ttf"
-        dst_font = RENDER_ROOM / "assets" / "fonts" / "Inter-Bold.ttf"
-        if src_font.exists() and not dst_font.exists():
-            dst_font.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(str(src_font), str(dst_font))
+        for _f in FONTS:
+            _s, _d = (
+                ROOT / "assets" / "fonts" / _f,
+                RENDER_ROOM / "assets" / "fonts" / _f,
+            )
+            if _s.exists() and not _d.exists():
+                _d.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(str(_s), str(_d))
     except Exception:
         pass
     return str(out)

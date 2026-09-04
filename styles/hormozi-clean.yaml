@@ -1,13 +1,15 @@
 name: hormozi-clean
-description: "Default house style. Bold yellow chunk captions, big hook, native crop."
+description: "House style. Anton caps, white line + traveling yellow keyword, snap."
+font: Anton
 captions:
   {
-    mode: chunk,
-    font_size: 84,
-    color: "#ffe53d",
-    highlight: "#ffe53d",
-    stroke: 4,
-    top_px: 1250,
+    mode: word,
+    font_size: 88,
+    color: "#ffffff",
+    highlight: "#FFD93D",
+    stroke: 5,
+    top_px: 1000,
+    caps: true,
   }
 hook: { font_size: 84, top_px: 380, side_px: 60, duration_sec: 2.0 }
 bg: native

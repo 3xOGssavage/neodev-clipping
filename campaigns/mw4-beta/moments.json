@@ -3,10 +3,45 @@
     {
       "end": 162.0,
       "mid": "m1",
-      "note": "kill feed + ENEMY DOWNED + ENEMY NEARBY + enemy visible; edges 149s/160s vision-verified live gunplay, no menu cut",
+      "note": "kill feed + ENEMY DOWNED + ENEMY NEARBY; rendered, dashboard, pushed",
       "slug": "mw4-beta",
       "start": 148.0
+    },
+    {
+      "end": 88.0,
+      "mid": "m2",
+      "note": "peak 84 blood + enemy doorway; source 64-66 bad seconds skipped, window shifted 66-88",
+      "slug": "mw4-beta",
+      "start": 66.0
+    },
+    {
+      "end": 140.0,
+      "mid": "m3",
+      "note": "1v3 defuse standoff to firefight; shifted 118-140 for action density",
+      "slug": "mw4-beta",
+      "start": 118.0
+    },
+    {
+      "end": 200.0,
+      "mid": "m4",
+      "note": "buildup ends on +200 XP kill; edges 178/200 live",
+      "slug": "mw4-beta",
+      "start": 178.0
+    },
+    {
+      "end": 228.0,
+      "mid": "m5",
+      "note": "opens on QUAD KILL +60 XP; edges 204/228 live",
+      "slug": "mw4-beta",
+      "start": 204.0
+    },
+    {
+      "end": 58.0,
+      "mid": "m6",
+      "note": "opens on firefight with blood splatter; edges 36/58 live",
+      "slug": "mw4-beta",
+      "start": 36.0
     }
   ],
-  "source": "BestOfBeta_Week2_Stringout_2.8.31.mp4 (proxy scout 720p, official MediaSilo folder only)"
+  "source": "BestOfBeta_Week2_Stringout_2.8.31.mp4 (official MediaSilo folder only)"
 }
